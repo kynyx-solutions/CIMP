@@ -16,9 +16,9 @@ export default function TaskMenu({ items }: { items: Card[] }) {
         <p className="bg-white border border-border rounded-2xl px-5 py-4 shadow-card text-sm font-body text-muted">Nothing waiting on you. 🎉</p>
       ) : (
         <ul className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
-          {pending.map((i) => (
-            <li key={i.title}>
-              <Link href={i.href} className={`h-full flex items-center gap-3 bg-white border rounded-2xl px-4 py-3 shadow-card hover:border-brand focus-visible:border-brand ${i.urgent ? "border-amber-200" : "border-border"}`}>
+          {pending.map((i, n) => (
+            <li key={i.title} className="dash-rise" style={{ "--d": `${n * 50}ms` } as React.CSSProperties}>
+              <Link href={i.href} className={`dash-lift h-full flex items-center gap-3 bg-white border rounded-2xl px-4 py-3 shadow-card ${i.urgent ? "border-amber-200" : "border-border"}`}>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-body font-semibold text-navy leading-snug">{i.title}</span>
                   {i.note && <span className={`block text-xs font-body mt-0.5 ${i.urgent ? "text-amber-800" : "text-muted"}`}>{i.note}</span>}

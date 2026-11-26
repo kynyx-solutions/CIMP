@@ -194,3 +194,16 @@ body {
 
 /* Small labels and badges use the logo font; keep digits aligned (dates, counts, deadlines). */
 .font-mono { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+/* ─── Dashboard motion: cards rise in, bars grow, tiles lift on hover ─── */
+.dash-rise { opacity: 0; animation: fadeUp .5s cubic-bezier(.22,1,.36,1) forwards; animation-delay: var(--d, 0ms); }
+.dash-bar  { transform-origin: left center; transform: scaleX(0); animation: dashGrow .9s cubic-bezier(.22,1,.36,1) forwards; animation-delay: var(--d, 150ms); }
+.dash-lift { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.dash-lift:hover, .dash-lift:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(28,53,16,0.10), 0 2px 6px rgba(28,53,16,0.06); border-color: #8CC63F; }
+.dash-row { transition: background-color .15s ease; }
+.dash-row:hover .dash-bar, .dash-row:focus-visible .dash-bar { filter: brightness(1.15); }
+@keyframes dashGrow { to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .dash-rise, .dash-bar { animation: none; opacity: 1; transform: none; }
+  .dash-lift:hover, .dash-lift:focus-visible { transform: none; }
+}

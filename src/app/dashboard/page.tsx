@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar';
 import StageBadge from '@/components/StageBadge';
 import DashboardTasks, { officeCards } from '@/components/DashboardTasks';
 import TaskMenu from '@/components/TaskMenu';
+import CountUp from '@/components/CountUp';
 import StartupInsights, { SdgCard } from '@/components/StartupInsights';
 import Link from 'next/link';
 import {
@@ -186,38 +187,43 @@ export default async function DashboardPage() {
         {(isCEO || isManager) && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-8">
             {[
-              { label: 'Total', value: Object.values(stageCounts).reduce((a, b) => a + b, 0), color: 'text-navy', bg: 'bg-bg' },
+              { label: 'Total', value: Object.values(stageCounts).reduce((a, b) => a + b, 0), color: 'text-navy', bg: 'bg-bg', filter: 'all' },
               ...PIPELINE.filter(s => s !== 'ceo_approved').map(s => (
-                { label: STAGES[s].label, value: stageCounts[s] ?? 0, color: 'text-leaf-700', bg: 'bg-leaf-50' })),
-              { label: 'Approved', value: stageCounts.ceo_approved ?? 0, color: 'text-green-600', bg: 'bg-green-50' },
-              { label: 'Changes requested', value: stageCounts.returned ?? 0, color: 'text-orange-600', bg: 'bg-orange-50' },
-              { label: 'Rejected', value: stageCounts.rejected ?? 0, color: 'text-red-500', bg: 'bg-red-50' },
-              { label: 'Fast-Tracked ⚡', value: fastTracked, color: 'text-amber-600', bg: 'bg-amber-50' },
-            ].map(s => (
-              <div key={s.label} className={`${s.bg} border border-border rounded-2xl p-4 shadow-card`}>
-                <div className={`font-display text-3xl font-bold ${s.color}`}>{s.value}</div>
+                { label: STAGES[s].label, value: stageCounts[s] ?? 0, color: 'text-leaf-700', bg: 'bg-leaf-50', filter: s as string })),
+              { label: 'Approved', value: stageCounts.ceo_approved ?? 0, color: 'text-green-600', bg: 'bg-green-50', filter: 'approved' },
+              { label: 'Changes requested', value: stageCounts.returned ?? 0, color: 'text-orange-600', bg: 'bg-orange-50', filter: 'returned' },
+              { label: 'Rejected', value: stageCounts.rejected ?? 0, color: 'text-red-500', bg: 'bg-red-50', filter: 'rejected' },
+              { label: 'Fast-Tracked ⚡', value: fastTracked, color: 'text-amber-600', bg: 'bg-amber-50', filter: 'fasttracked' },
+            ].map((s, i) => (
+              <Link key={s.label} href={s.filter === 'all' ? '/approvals' : `/approvals?filter=${s.filter}`} title={`Open: ${s.label}`}
+                className={`dash-rise dash-lift block ${s.bg} border border-border rounded-2xl p-4 shadow-card`} style={{ '--d': `${i * 50}ms` } as React.CSSProperties}>
+                <div className={`font-display text-3xl font-bold ${s.color}`}><CountUp value={s.value} ms={700} /></div>
                 <div className="text-muted text-xs font-mono mt-1 leading-tight">{s.label}</div>
-              </div>
+              </Link>
             ))}
           </div>
         )}
 
         {/* CEO Analytics Chart */}
         {isCEO && industryData.length > 0 && (
-          <div className="bg-white border border-border rounded-2xl p-6 mb-8 shadow-card">
-            <h2 className="font-display text-lg font-bold text-navy mb-5">Applications by Industry</h2>
-            <div className="space-y-3">
-              {industryData.map(([industry, count]) => (
-                <div key={industry} className="flex items-center gap-4">
+          <div className="dash-rise bg-white border border-border rounded-2xl p-6 mb-8 shadow-card">
+            <div className="flex items-baseline justify-between gap-3 mb-4">
+              <h2 className="font-display text-lg font-bold text-navy">Applications by Industry</h2>
+              <Link href="/approvals" className="text-xs font-body font-semibold text-brand hover:underline">Applications →</Link>
+            </div>
+            <div className="space-y-1">
+              {industryData.map(([industry, count], i) => (
+                <Link key={industry} href={`/approvals?q=${encodeURIComponent(industry)}`} title={`${industry}: ${count} application${count === 1 ? '' : 's'}. Open them`}
+                  className="dash-row flex items-center gap-4 -mx-2 px-2 py-1.5 rounded-lg hover:bg-leaf-50 focus-visible:bg-leaf-50">
                   <span className="text-sm font-body text-secondary w-28 flex-shrink-0">{industry}</span>
-                  <div className="flex-1 h-7 bg-bg rounded-lg overflow-hidden">
-                    <div
-                      className="h-full rounded-lg flex items-center px-3 transition-all duration-700"
-                      style={{ width: `${Math.max((count / maxCount) * 100, 8)}%`, background: '#3F7A16' }}>
+                  <span className="flex-1 h-7 bg-bg rounded-lg overflow-hidden">
+                    <span className="dash-bar h-full rounded-lg flex items-center px-3"
+                      style={{ width: `${Math.max((count / maxCount) * 100, 8)}%`, background: '#3F7A16', '--d': `${150 + i * 70}ms` } as React.CSSProperties}>
                       <span className="text-white text-xs font-mono">{count}</span>
-                    </div>
-                  </div>
-                </div>
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="text-muted">›</span>
+                </Link>
               ))}
             </div>
           </div>
@@ -246,12 +252,16 @@ export default async function DashboardPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                {serialized.map((app: any) => (
-                  <div key={app._id} className={`bg-white border rounded-2xl p-5 shadow-card transition-all hover:shadow-card-md ${app.isFastTracked ? 'border-amber-300' : 'border-border'}`}>
+                {serialized.map((app: any, i: number) => (
+                  <div key={app._id} style={{ '--d': `${i * 60}ms` } as React.CSSProperties}
+                    className={`dash-rise relative bg-white border rounded-2xl p-5 shadow-card ${user.role === 'incubatee' ? 'transition-all hover:shadow-card-md' : 'dash-lift'} ${app.isFastTracked ? 'border-amber-300' : 'border-border'}`}>
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                          <h3 className="font-body font-semibold text-navy">{app.startupName}</h3>
+                          <h3 className="font-body font-semibold text-navy">
+                            {user.role === 'incubatee' ? app.startupName
+                              : <Link href={`/approvals?app=${app._id}`} className="hover:text-brand after:absolute after:inset-0">{app.startupName}</Link>}
+                          </h3>
                           {app.isFastTracked && <span className="text-xs font-mono text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">⚡ Fast-Tracked</span>}
                           {app.pitchDeckUrl && <span className="text-xs font-mono text-leaf-700 bg-leaf-50 border border-leaf-200 px-2 py-0.5 rounded-full">📎 Deck</span>}
                         </div>
@@ -291,12 +301,13 @@ export default async function DashboardPage() {
                           </div>
                           {i < serializedActivity.length - 1 && <div className="w-px flex-1 bg-border mt-1" />}
                         </div>
-                        <div className="pb-4 flex-1 min-w-0">
+                        <Link href={`/approvals?app=${act.applicationId}`} title="Open this application"
+                          className="pb-4 flex-1 min-w-0 block -mx-2 px-2 pt-0.5 rounded-lg hover:bg-leaf-50 focus-visible:bg-leaf-50">
                           <p className="text-sm font-body text-navy font-medium">{act.actorName}</p>
                           <p className="text-xs text-secondary font-body">{act.action}</p>
                           {act.detail && <p className="text-xs text-muted font-body mt-0.5 truncate">“{act.detail}”</p>}
                           <p className="text-[10px] text-faint font-mono mt-1">{new Date(act.createdAt).toLocaleString('en-IN')}</p>
-                        </div>
+                        </Link>
                       </div>
                     ))}
                   </div>

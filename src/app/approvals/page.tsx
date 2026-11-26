@@ -86,6 +86,23 @@ export default function ApprovalsPage() {
 
   useEffect(() => { if (user) fetchApps(); }, [user]);
 
+  // Links from the dashboard: ?filter=<status|stage>, ?q=<search>, ?app=<id> (opens that application)
+  const [linkApp, setLinkApp] = useState<string | null>(null);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const f = p.get('filter'), qs = p.get('q'), id = p.get('app');
+    if (f && (['all', 'queue', 'pending', 'approved', 'rejected', 'fasttracked'].includes(f) || f in STAGES)) setFilter(f);
+    if (qs) setSearch(qs.slice(0, 100));
+    if (id) setLinkApp(id);
+  }, []);
+  useEffect(() => {
+    if (!linkApp || !apps.length) return;
+    const app = apps.find(a => a._id === linkApp);
+    if (app) openSidePanel(app);
+    setLinkApp(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apps, linkApp]);
+
   async function fetchApps() {
     setLoading(true);
     const res = await fetch('/api/applications');
@@ -145,6 +162,7 @@ export default function ApprovalsPage() {
     if (filter === 'approved') return a.status === 'approved';
     if (filter === 'rejected') return a.status === 'rejected';
     if (filter === 'fasttracked') return a.isFastTracked;
+    if (filter in STAGES) return a.stage === filter; // one stage, from a dashboard link
     return true;
   });
 
@@ -229,7 +247,8 @@ export default function ApprovalsPage() {
           className="w-full sm:w-96 mb-3 bg-white border border-border rounded-xl px-4 py-2.5 text-sm font-body text-navy focus:outline-none focus:border-brand-2 placeholder:text-faint" />
         <div className="flex gap-2 mb-6 flex-wrap">
           {[{k:'all',l:'All'},...(APPROVAL_RANK[user.role]?[{k:'queue',l:'📥 My Queue'}]:[]),{k:'pending',l:'Pending'},{k:'approved',l:'Approved'},{k:'rejected',l:'Rejected'},
-            ...(isCEO?[{k:'fasttracked',l:'⚡ Fast-Tracked'}]:[])].map(f=>(
+            ...(isCEO?[{k:'fasttracked',l:'⚡ Fast-Tracked'}]:[]),
+            ...(filter in STAGES ? [{k:filter,l:STAGES[filter as Stage].label}] : [])].map(f=>(
             <button key={f.k} onClick={() => setFilter(f.k)}
               className={`px-4 py-2 rounded-lg text-sm font-body font-medium transition-all ${filter===f.k ? 'bg-brand text-white' : 'bg-white border border-border text-secondary hover:border-border-2 hover:text-navy'}`}>
               {f.l}
