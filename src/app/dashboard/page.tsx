@@ -5,7 +5,8 @@ import { verifySession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import Navbar from '@/components/Navbar';
 import StageBadge from '@/components/StageBadge';
-import DashboardTasks from '@/components/DashboardTasks';
+import DashboardTasks, { officeCards } from '@/components/DashboardTasks';
+import TaskMenu from '@/components/TaskMenu';
 import StartupInsights from '@/components/StartupInsights';
 import Link from 'next/link';
 import {
@@ -105,36 +106,20 @@ export default async function DashboardPage() {
           </p>
         </div>
 
-        {/* Phase 2 to-dos: progress reports, mentoring, proposals, blog, ID cards */}
-        <DashboardTasks user={user} />
+        <div className="lg:flex lg:flex-row-reverse lg:gap-6 lg:items-start">
+        {/* Office to-dos: side menu (first on phones, right-hand column on wide screens) */}
+        {isManager && <TaskMenu items={[
+          ...(myRank ? [{
+            title: 'Applications waiting on you', value: myQueue.length, href: '/approvals', cta: 'Review',
+            note: myQueue[0] ? `Oldest: ${daysLabel(myQueue[0].days)} in ${STAGES[myQueue[0].stage as Stage].label}` : undefined,
+            urgent: (myQueue[0]?.days ?? 0) >= 7,
+          }] : []),
+          ...(await officeCards(user)),
+        ]} />}
+        <div className="flex-1 min-w-0">
 
-        {/* My queue (office roles with approval authority) */}
-        {myRank && (
-          <div className="bg-white border border-border rounded-2xl p-5 mb-6 shadow-card flex flex-col md:flex-row md:items-center gap-4">
-            <div className="flex-shrink-0">
-              <p className="text-xs font-mono text-muted uppercase tracking-wider">My queue</p>
-              <p className="font-display text-3xl font-bold text-navy">
-                {myQueue.length} <span className="text-base font-body text-secondary">waiting on you</span>
-              </p>
-              {myQueue[0] && (
-                <p className={`text-xs font-mono mt-1 ${myQueue[0].days >= 7 ? 'text-red-600' : 'text-muted'}`}>
-                  Oldest: {daysLabel(myQueue[0].days)} in {STAGES[myQueue[0].stage as Stage].label}
-                </p>
-              )}
-            </div>
-            <ul className="flex-1 flex flex-wrap gap-2">
-              {myQueue.slice(0, 5).map(q => (
-                <li key={q.id} className={`text-xs font-body px-3 py-1.5 rounded-lg border ${q.days >= 7 ? 'border-red-200 bg-red-50 text-red-700' : 'border-border bg-bg text-secondary'}`}>
-                  {q.startupName} · {daysLabel(q.days)}
-                </li>
-              ))}
-              {myQueue.length === 0 && <li className="text-sm text-muted font-body">Nothing waiting on you. 🎉</li>}
-            </ul>
-            {myQueue.length > 0 && (
-              <Link href="/approvals" className="flex-shrink-0 px-4 py-2 rounded-lg bg-brand text-white text-sm font-semibold font-body hover:opacity-90">Review now →</Link>
-            )}
-          </div>
-        )}
+        {/* Founder to-dos: progress reports, mentoring, pitches */}
+        <DashboardTasks user={user} />
 
         {/* Incubatee: where you stand */}
         {user.role === 'incubatee' && serialized[0] && (() => {
@@ -201,7 +186,7 @@ export default async function DashboardPage() {
 
         {/* Stats cards */}
         {(isCEO || isManager) && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-3 mb-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-8">
             {[
               { label: 'Total', value: Object.values(stageCounts).reduce((a, b) => a + b, 0), color: 'text-navy', bg: 'bg-bg' },
               ...PIPELINE.filter(s => s !== 'ceo_approved').map(s => (
@@ -321,6 +306,8 @@ export default async function DashboardPage() {
               </div>
             </div>
           )}
+        </div>
+        </div>
         </div>
       </div>
     </div>

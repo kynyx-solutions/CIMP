@@ -1,8 +1,8 @@
-// Phase 2 work on the dashboard: what each person should do next.
+// What each person should do next on the dashboard.
 // Server component: queries the database directly for the signed-in user.
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { APPROVAL_RANK, isOfficeRole } from "@/lib/workflow";
+import { APPROVAL_RANK } from "@/lib/workflow";
 import { CONN_STAGES } from "@/lib/network";
 import { canHandleProposals } from "@/lib/invest";
 import { dueDate, fileablePeriods, periodLabel, previousPeriod, periodOf } from "@/lib/qpr";
@@ -12,7 +12,7 @@ import { leaveApproverRole } from "@/lib/hr";
 import { canUseCrm } from "@/lib/crm";
 
 type User = { userId: string; role: string; name: string };
-type Card = { title: string; value: string | number; note?: string; href: string; cta: string; urgent?: boolean };
+export type Card = { title: string; value: string | number; note?: string; href: string; cta: string; urgent?: boolean };
 
 const when = (d: Date) => d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -44,7 +44,8 @@ async function founderCards(user: User): Promise<{ cards: Card[]; sessions: { id
   return { cards, sessions: sessions.map((s) => ({ id: s.id, at: s.scheduledAt, mode: s.mode, mentor: mentorOf.get(s.connectionId) ?? "Mentor", connectionId: s.connectionId })) };
 }
 
-async function officeCards(user: User): Promise<Card[]> {
+/** Office to-dos, shown in the dashboard's side menu (src/components/TaskMenu.tsx). */
+export async function officeCards(user: User): Promise<Card[]> {
   const rank = APPROVAL_RANK[user.role] ?? 0;
   const cards: Card[] = [];
   const tasks: Promise<void>[] = [];
@@ -74,10 +75,10 @@ async function officeCards(user: User): Promise<Card[]> {
   return cards.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent) || Number(b.value) - Number(a.value));
 }
 
+/** Founder to-dos as cards. Office to-dos live in the side menu instead. */
 export default async function DashboardTasks({ user }: { user: User }) {
-  const office = isOfficeRole(user.role);
-  if (!office && user.role !== "incubatee") return null;
-  const { cards, sessions } = office ? { cards: await officeCards(user), sessions: [] } : await founderCards(user);
+  if (user.role !== "incubatee") return null;
+  const { cards, sessions } = await founderCards(user);
   if (!cards.length && !sessions.length) return null;
   return (
     <section aria-label="To do" className="mb-6">
