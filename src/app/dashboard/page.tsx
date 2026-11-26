@@ -8,7 +8,7 @@ import StageBadge from '@/components/StageBadge';
 import DashboardTasks, { officeCards } from '@/components/DashboardTasks';
 import TaskMenu from '@/components/TaskMenu';
 import CountUp from '@/components/CountUp';
-import StartupInsights, { SdgCard } from '@/components/StartupInsights';
+import CeoDashboard from '@/components/ceo/CeoDashboard';
 import Link from 'next/link';
 import {
   PIPELINE, STAGES, ROLE_ICONS, ROLE_LABELS, APPROVAL_RANK, isOfficeRole, canViewApplicants,
@@ -38,7 +38,6 @@ export default async function DashboardPage() {
   let stageCounts: Record<string, number> = {};
   let fastTracked = 0;
   let recentActivity: any[] = [];
-  let industryBreakdown: Record<string, number> = {};
 
   // Office: applications waiting on *my* stage, oldest first (PRD RBAC-3)
   let myQueue: { id: string; startupName: string; stage: string; days: number }[] = [];
@@ -69,12 +68,6 @@ export default async function DashboardPage() {
     fastTracked = ft;
     applications = allApps;
 
-    // Industry breakdown for CEO chart
-    if (isCEO) {
-      const byIndustry = await prisma.application.groupBy({ by: ['industry'], _count: { _all: true } });
-      for (const g of byIndustry) industryBreakdown[g.industry] = g._count._all;
-    }
-
     // Recent activity
     recentActivity = await prisma.activity.findMany({
       where: { applicationId: { in: applications.map((a: any) => a.id) } },
@@ -88,8 +81,15 @@ export default async function DashboardPage() {
   const serializedActivity = recentActivity.map((a: any) => ({
     ...a, _id: a.id, createdAt: a.createdAt?.toISOString(),
   }));
-  const industryData = Object.entries(industryBreakdown).sort((a, b) => b[1] - a[1]);
-  const maxCount = industryData.length > 0 ? Math.max(...industryData.map(([, v]) => v)) : 1;
+
+  if (isCEO) {
+    return (
+      <div className="min-h-screen bg-[#F7F8F5]">
+        <Navbar user={user} />
+        <CeoDashboard user={user} stageCounts={stageCounts} queue={myQueue} todo={await officeCards(user)} />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-bg">
@@ -108,12 +108,6 @@ export default async function DashboardPage() {
         </div>
 
         <div className="lg:flex lg:flex-row-reverse lg:gap-6 lg:items-start">
-        {/* CEO: startups by UN SDG goal in the side column (below the main content on phones) */}
-        {isCEO && (
-          <aside className="hidden lg:block lg:w-80 lg:flex-shrink-0 lg:sticky lg:top-24">
-            <SdgCard />
-          </aside>
-        )}
         <div className="flex-1 min-w-0">
 
         {/* Founder to-dos: progress reports, mentoring, pitches */}
@@ -180,8 +174,6 @@ export default async function DashboardPage() {
           );
         })()}
 
-        {isCEO && <StartupInsights />}
-        {isCEO && <SdgCard className="lg:hidden mb-8" />}
 
         {/* Stats cards */}
         {(isCEO || isManager) && (
@@ -201,31 +193,6 @@ export default async function DashboardPage() {
                 <div className="text-muted text-xs font-mono mt-1 leading-tight">{s.label}</div>
               </Link>
             ))}
-          </div>
-        )}
-
-        {/* CEO Analytics Chart */}
-        {isCEO && industryData.length > 0 && (
-          <div className="dash-rise bg-white border border-border rounded-2xl p-6 mb-8 shadow-card">
-            <div className="flex items-baseline justify-between gap-3 mb-4">
-              <h2 className="font-display text-lg font-bold text-navy">Applications by Industry</h2>
-              <Link href="/approvals" className="text-xs font-body font-semibold text-brand hover:underline">Applications →</Link>
-            </div>
-            <div className="space-y-1">
-              {industryData.map(([industry, count], i) => (
-                <Link key={industry} href={`/approvals?q=${encodeURIComponent(industry)}`} title={`${industry}: ${count} application${count === 1 ? '' : 's'}. Open them`}
-                  className="dash-row flex items-center gap-4 -mx-2 px-2 py-1.5 rounded-lg hover:bg-leaf-50 focus-visible:bg-leaf-50">
-                  <span className="text-sm font-body text-secondary w-28 flex-shrink-0">{industry}</span>
-                  <span className="flex-1 h-7 bg-bg rounded-lg overflow-hidden">
-                    <span className="dash-bar h-full rounded-lg flex items-center px-3"
-                      style={{ width: `${Math.max((count / maxCount) * 100, 8)}%`, background: '#3F7A16', '--d': `${150 + i * 70}ms` } as React.CSSProperties}>
-                      <span className="text-white text-xs font-mono">{count}</span>
-                    </span>
-                  </span>
-                  <span aria-hidden="true" className="text-muted">›</span>
-                </Link>
-              ))}
-            </div>
           </div>
         )}
 
