@@ -7,7 +7,7 @@ import Navbar from '@/components/Navbar';
 import StageBadge from '@/components/StageBadge';
 import DashboardTasks, { officeCards } from '@/components/DashboardTasks';
 import TaskMenu from '@/components/TaskMenu';
-import StartupInsights from '@/components/StartupInsights';
+import StartupInsights, { SdgCard } from '@/components/StartupInsights';
 import Link from 'next/link';
 import {
   PIPELINE, STAGES, ROLE_ICONS, ROLE_LABELS, APPROVAL_RANK, isOfficeRole, canViewApplicants,
@@ -107,15 +107,12 @@ export default async function DashboardPage() {
         </div>
 
         <div className="lg:flex lg:flex-row-reverse lg:gap-6 lg:items-start">
-        {/* Office to-dos: side menu (first on phones, right-hand column on wide screens) */}
-        {isManager && <TaskMenu items={[
-          ...(myRank ? [{
-            title: 'Applications waiting on you', value: myQueue.length, href: '/approvals', cta: 'Review',
-            note: myQueue[0] ? `Oldest: ${daysLabel(myQueue[0].days)} in ${STAGES[myQueue[0].stage as Stage].label}` : undefined,
-            urgent: (myQueue[0]?.days ?? 0) >= 7,
-          }] : []),
-          ...(await officeCards(user)),
-        ]} />}
+        {/* CEO: startups by UN SDG goal in the side column (below the main content on phones) */}
+        {isCEO && (
+          <aside className="hidden lg:block lg:w-80 lg:flex-shrink-0 lg:sticky lg:top-24">
+            <SdgCard />
+          </aside>
+        )}
         <div className="flex-1 min-w-0">
 
         {/* Founder to-dos: progress reports, mentoring, pitches */}
@@ -183,6 +180,7 @@ export default async function DashboardPage() {
         })()}
 
         {isCEO && <StartupInsights />}
+        {isCEO && <SdgCard className="lg:hidden mb-8" />}
 
         {/* Stats cards */}
         {(isCEO || isManager) && (
@@ -307,6 +305,16 @@ export default async function DashboardPage() {
             </div>
           )}
         </div>
+
+        {/* Office to-dos and the approval queue, at the end of the page */}
+        {isManager && <TaskMenu items={[
+          ...(myRank ? [{
+            title: 'Applications waiting on you', value: myQueue.length, href: '/approvals', cta: 'Review',
+            note: myQueue[0] ? `Oldest: ${daysLabel(myQueue[0].days)} in ${STAGES[myQueue[0].stage as Stage].label}` : undefined,
+            urgent: (myQueue[0]?.days ?? 0) >= 7,
+          }] : []),
+          ...(await officeCards(user)),
+        ]} />}
         </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 // CEO dashboard: the startup ecosystem at a glance. Reported totals come from Website content →
-// "Startup ecosystem figures" (Admin IT updates them); the SDG view is computed from the startups
-// in the directory. Server component.
+// "Startup ecosystem figures" (Admin IT updates them); SdgCard is computed from the startups in the
+// directory and sits in the dashboard's side column. Server components.
 import { prisma } from "@/lib/prisma";
 import { getContent } from "@/lib/content";
 import { SDG_GOALS } from "@/lib/portfolio";
@@ -19,10 +19,10 @@ function Card({ title, note, children, className = "" }: { title: string; note?:
 }
 
 /** One row per item: name and figure on one line, a bar scaled to the largest value below. */
-function BarList({ rows, total }: { rows: { label: string; count: number; hint?: string }[]; total?: number }) {
+function BarList({ rows, total, twoColumns = false }: { rows: { label: string; count: number; hint?: string }[]; total?: number; twoColumns?: boolean }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
-    <ul className="mt-4 space-y-3">
+    <ul className={`mt-4 grid gap-y-3 ${twoColumns ? "md:grid-cols-2 md:gap-x-8" : ""}`}>
       {rows.map((r) => (
         <li key={r.label} title={`${r.hint ?? r.label}: ${fmt(r.count)}${total ? ` (${pct(r.count, total)})` : ""}`} className="text-sm font-body">
           <div className="flex items-baseline justify-between gap-3">
@@ -40,21 +40,34 @@ function BarList({ rows, total }: { rows: { label: string; count: number; hint?:
   );
 }
 
+/** Startups per UN SDG goal, from the directory's incubated startups (a startup can map to several goals). */
+export async function SdgCard({ className = "" }: { className?: string }) {
+  const portfolio = await prisma.portfolioStartup.findMany({ select: { sdgs: true } });
+  const perGoal = new Map<number, number>();
+  for (const p of portfolio) for (const g of p.sdgs) perGoal.set(g, (perGoal.get(g) ?? 0) + 1);
+  const rows = Array.from(perGoal.entries()).sort((a, b) => b[1] - a[1] || a[0] - b[0])
+    .map(([g, count]) => ({ label: `SDG ${g} · ${SDG_GOALS[g]}`, count, hint: `SDG ${g}: ${SDG_GOALS[g]}` }));
+  const unmapped = Object.keys(SDG_GOALS).map(Number).filter((g) => !perGoal.has(g));
+  return (
+    <Card
+      className={className}
+      title="Startups by UN SDG goal"
+      note={portfolio.length
+        ? `${fmt(portfolio.length)} startups in the directory; each maps to one or more goals, so the bars add up to more than ${fmt(portfolio.length)}. Suggested thematic mapping, not an impact certification.${unmapped.length ? ` No startup mapped yet to SDG ${unmapped.join(", ")}.` : ""}`
+        : undefined}
+    >
+      {rows.length ? <BarList rows={rows} /> : (
+        <p className="mt-4 text-sm font-body text-muted">No SDG mapping yet. Import the incubation records to see this view.</p>
+      )}
+    </Card>
+  );
+}
+
 export default async function StartupInsights() {
-  const [{ ecosystem: e }, portfolio] = await Promise.all([
-    getContent(),
-    prisma.portfolioStartup.findMany({ select: { sdgs: true } }),
-  ]);
+  const { ecosystem: e } = await getContent();
 
   const sectorTotal = e.sectors.reduce((n, s) => n + s.count, 0);
   const bandTotal = e.turnoverBands.reduce((n, b) => n + b.count, 0);
-
-  // Startups per SDG goal (a startup can map to more than one goal)
-  const perGoal = new Map<number, number>();
-  for (const p of portfolio) for (const g of p.sdgs) perGoal.set(g, (perGoal.get(g) ?? 0) + 1);
-  const sdgRows = Array.from(perGoal.entries()).sort((a, b) => b[1] - a[1] || a[0] - b[0])
-    .map(([g, count]) => ({ label: `SDG ${g} · ${SDG_GOALS[g]}`, count, hint: `SDG ${g}: ${SDG_GOALS[g]}` }));
-  const unmapped = Object.keys(SDG_GOALS).map(Number).filter((g) => !perGoal.has(g));
 
   const kpis = [
     { label: "Startups incubated", value: e.incubated, accent: "bg-brand" },
@@ -100,24 +113,9 @@ export default async function StartupInsights() {
         </Card>
       </div>
 
-      <div className="mt-4 grid lg:grid-cols-2 gap-4">
-        <Card title="Startup sectors">
-          <BarList rows={e.sectors} total={sectorTotal} />
-        </Card>
-
-        <Card
-          title="Startups by UN SDG goal"
-          note={portfolio.length
-            ? `${fmt(portfolio.length)} startups in the directory; each maps to one or more goals, so the bars add up to more than ${fmt(portfolio.length)}. Suggested thematic mapping, not an impact certification.${unmapped.length ? ` No startup mapped yet to SDG ${unmapped.join(", ")}.` : ""}`
-            : undefined}
-        >
-          {sdgRows.length ? (
-            <BarList rows={sdgRows} />
-          ) : (
-            <p className="mt-4 text-sm font-body text-muted">No SDG mapping yet. Import the incubation records to see this view.</p>
-          )}
-        </Card>
-      </div>
+      <Card title="Startup sectors" className="mt-4">
+        <BarList rows={e.sectors} total={sectorTotal} twoColumns />
+      </Card>
       <p className="mt-3 text-xs font-body text-faint">Reported figures are kept up to date by Admin IT in Admin → Website content → Startup ecosystem figures.</p>
     </section>
   );
