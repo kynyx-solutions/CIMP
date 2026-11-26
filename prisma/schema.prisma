@@ -11,23 +11,23 @@ datasource db {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  name         String
-  email        String    @unique
-  password     String?
+  id             String    @id @default(cuid())
+  name           String
+  email          String    @unique
+  password       String?
   // incubatee | mentor | admin_it | ceo | sr_manager | manager | executive | staff (validated in app code).
   // A mentor becomes an investor too via MentorProfile.investorStatus (one record, two user types: PRD §4.1).
-  role         String    @default("incubatee")
-  image        String?   @db.Text
-  isVerified   Boolean   @default(false)
-  otp          String?
-  otpExpiresAt DateTime?
+  role           String    @default("incubatee")
+  image          String?   @db.Text
+  isVerified     Boolean   @default(false)
+  otp            String?
+  otpExpiresAt   DateTime?
   // When the user accepted the Terms and Privacy Policy (DPDP Act consent, PRD WEB-10)
-  consentAt    DateTime?
+  consentAt      DateTime?
   // Raised to revoke every session of this user (password change, sign out everywhere, role change)
-  sessionVersion Int     @default(0)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  sessionVersion Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   applications  Application[]
   notifications Notification[]
@@ -715,4 +715,27 @@ model RefreshToken {
   @@index([userId])
   @@index([familyId])
   @@index([expiresAt])
+}
+
+// Incubated startups from CIMP-BIIF's incubation records (IMS), imported with
+// scripts/import-portfolio.js and listed in the public startup directory. Founder name and
+// email stay internal (office only) until CIMP confirms permission to publish them.
+model PortfolioStartup {
+  id          String   @id @default(cuid())
+  imsId       String   @unique // IMS startup ID, e.g. CB2017030002
+  name        String
+  founderName String?
+  email       String?
+  category    String // recorded idea category
+  sector      String // one of SECTORS (src/lib/portfolio.ts)
+  stage       String // Idea | POC | MVP | Scale
+  programme   String   @default("Incubation")
+  brief       String   @db.Text
+  sdgs        Int[]
+  website     String?
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublic])
 }

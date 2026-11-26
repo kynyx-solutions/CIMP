@@ -12,6 +12,38 @@ export const CONTENT_DEFAULTS = {
   eligibility: ELIGIBILITY,
   contacts: CONTACTS,
   faqs: FAQS,
+  // Startup ecosystem figures for the CEO dashboard (reported by CIMP-BIIF; edit as new figures come in)
+  ecosystem: {
+    period: "May 2024 to latest reported period",
+    incubated: 334,
+    mentors: 259,
+    directJobs: 868,
+    indirectJobs: "1,832+",
+    totalTurnover: "₹40.28 Cr",
+    turnoverNote: "Total reported turnover (cumulative, not financial-year wise)",
+    turnoverBands: [
+      { label: "Less than ₹25 lakh", count: 31 },
+      { label: "₹25 lakh–₹1 crore", count: 17 },
+      { label: "₹1–₹5 crore", count: 9 },
+    ],
+    bandsNote: "Implied annual turnover, from the latest figures the incubatees reported themselves",
+    stages: [
+      { label: "Idea", count: 103 },
+      { label: "POC", count: 89 },
+      { label: "MVP", count: 99 },
+      { label: "Scale", count: 43 },
+    ],
+    sectors: [
+      { label: "Agriculture & Food", count: 70 },
+      { label: "IT, AI & SaaS", count: 52 },
+      { label: "Education & Skills", count: 29 },
+      { label: "Health & Pharma", count: 29 },
+      { label: "Services & Business Support", count: 23 },
+      { label: "Manufacturing & Consumer Products", count: 22 },
+      { label: "E-commerce & Consumer", count: 21 },
+      { label: "Others", count: 88 },
+    ],
+  },
   // Virtual ID card template (PRD IDC-1)
   idCardTemplate: {
     validityMonths: 12,
@@ -54,6 +86,7 @@ export const CONTENT_META: Record<ContentKey, { label: string; desc: string; whe
   eligibility: { label: "Eligibility", desc: "Who can apply, one point per line.", where: "Home, How to apply" },
   contacts: { label: "Contacts", desc: "Contact by audience.", where: "Footer on every public page" },
   faqs: { label: "FAQ", desc: "Questions grouped by category.", where: "FAQ page" },
+  ecosystem: { label: "Startup ecosystem figures", desc: "Reported totals: startups incubated, mentors, jobs, turnover, stages and sectors.", where: "CEO dashboard" },
   idCardTemplate: { label: "ID card template", desc: "Text and validity of the virtual ID cards issued to incubatees and mentors.", where: "ID card PDFs and the verification page" },
 };
 

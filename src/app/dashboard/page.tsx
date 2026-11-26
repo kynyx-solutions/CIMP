@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import Navbar from '@/components/Navbar';
 import StageBadge from '@/components/StageBadge';
 import DashboardTasks from '@/components/DashboardTasks';
+import StartupInsights from '@/components/StartupInsights';
 import Link from 'next/link';
 import {
   PIPELINE, STAGES, ROLE_ICONS, ROLE_LABELS, APPROVAL_RANK, isOfficeRole, canViewApplicants,
@@ -195,6 +196,8 @@ export default async function DashboardPage() {
             </div>
           );
         })()}
+
+        {isCEO && <StartupInsights />}
 
         {/* Stats cards */}
         {(isCEO || isManager) && (
