@@ -1,58 +1,161 @@
 "use client";
+// Signed-in app shell: a left sidebar with the role's pages (a drawer on phones) and a top bar with
+// search, notifications and the profile menu. Rendered at the top of every signed-in page; the
+// page content shifts right of the sidebar through `body:has(#app-sidebar)` in globals.css.
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { APPLICANT_MESSENGERS, APPLICANT_VIEWERS, OFFICE_ROLES, ROLE_LABELS } from "@/lib/workflow";
 
-// Icons (You can use lucide-react or heroicons, I'm using inline SVGs for zero dependencies)
-const BellIcon = () => (
-  <svg
-    className="w-5 h-5"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-    />
-  </svg>
-);
-const ChevronDown = () => (
-  <svg
-    className="w-4 h-4 ml-1"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M19 9l-7 7-7-7"
-    />
-  </svg>
-);
-const LogoutIcon = () => (
-  <svg
-    className="w-4 h-4 mr-2"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-    />
-  </svg>
-);
+// 24×24 outline icons (stroke paths)
+const ICONS: Record<string, string> = {
+  home: "M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9",
+  apps: "M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1ZM6 6h12v14H6zM9 11h6M9 15h4",
+  network: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3 3-5 6-5s6 2 6 5m2-5c3 0 6 2 6 5",
+  chart: "M4 20V10m6 10V4m6 16v-8m4 8H2",
+  chat: "M4 5h16v11H8l-4 4z M8 9h8M8 12h5",
+  coin: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm3 6.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2m0 8v2",
+  megaphone: "M3 10v4h3l7 4V6L6 10zm13-1a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12",
+  handshake: "M2 11l5-5 4 2 3-2 5 5-7 7zm5-5 5 5m-3 3 2 2",
+  people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c0-4 3-6 7-6s7 2 7 6m1-10a3 3 0 1 0 0-6m2 16c0-3-1-5-3-5.5",
+  rocket: "M5 19c1-3 2-4 4-5m-4 5 5-1M14 4c3 0 6 3 6 6l-6 6-6-6zm1 4h.01M9 14l-3 1 1-3",
+  doc: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+  pen: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
+  team: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 21c0-4 3-6 7-6s7 2 7 6",
+  gear: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2-1.2L14.5 3h-5l-.4 2.6a7.5 7.5 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2 1.2l.4 2.6h5l.4-2.6a7.5 7.5 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z",
+  grid: "M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z",
+  compass: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm3.5 5.5-2 5-5 2 2-5z",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 5 5",
+  bell: "M15 17h5l-1.4-1.4a2 2 0 0 1-.6-1.4V11a6 6 0 0 0-4-5.7V5a2 2 0 1 0-4 0v.3A6 6 0 0 0 6 11v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9",
+  menu: "M4 7h16M4 12h16M4 17h16",
+  close: "M6 6l12 12M18 6 6 18",
+  logout: "M16 16l4-4-4-4m4 4H9m4 8H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 21c0-4 3-6 7-6s7 2 7 6",
+  chevron: "m6 9 6 6 6-6",
+  globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z",
+};
+
+function Icon({ name, className = "w-5 h-5" }: { name: string; className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
 
 interface NavbarProps {
   user: { name: string; email: string; role: string; image?: string };
+}
+
+type NavLink = { href: string; label: string; icon: string; roles: string[]; group: "main" | "work" };
+
+const ALL = ["incubatee", "mentor", ...OFFICE_ROLES];
+const REPORTERS = ["executive", "manager", "sr_manager", "ceo", "admin_it"];
+const OTHER_OFFICE = OFFICE_ROLES.filter((r) => r !== "accounts") as string[];
+
+// Role-specific navigation (PRD): "main" pages first, then the role's other work areas
+const LINKS: NavLink[] = [
+  { href: "/dashboard", label: "Dashboard", icon: "home", roles: ["incubatee", ...OFFICE_ROLES], group: "main" },
+  { href: "/mentor", label: "Mentor hub", icon: "compass", roles: ["mentor"], group: "main" },
+  { href: "/apply", label: "Apply", icon: "doc", roles: ["incubatee"], group: "main" },
+  { href: "/connect", label: "Find a mentor", icon: "network", roles: ["incubatee"], group: "main" },
+  { href: "/approvals", label: "Applications", icon: "apps", roles: APPLICANT_VIEWERS, group: "main" },
+  { href: "/network", label: "Network", icon: "network", roles: APPLICANT_VIEWERS, group: "main" },
+  { href: "/qpr", label: "Progress", icon: "chart", roles: ["incubatee", ...APPLICANT_VIEWERS], group: "main" },
+  { href: "/messages", label: "Messages", icon: "chat", roles: ["incubatee", "mentor", ...APPLICANT_MESSENGERS], group: "main" },
+  { href: "/invest", label: "Invest", icon: "rocket", roles: ["mentor"], group: "main" },
+  { href: "/finance", label: "Finance", icon: "coin", roles: ["accounts"], group: "main" },
+  { href: "/social", label: "Social media", icon: "megaphone", roles: ["social_media"], group: "main" },
+  { href: "/finance", label: "Finance", icon: "coin", roles: OTHER_OFFICE, group: "work" },
+  { href: "/crm", label: "Partners (CRM)", icon: "handshake", roles: REPORTERS, group: "work" },
+  { href: "/hr", label: "HR", icon: "people", roles: OFFICE_ROLES as string[], group: "work" },
+  { href: "/social", label: "Social media", icon: "megaphone", roles: ["admin_it", "ceo"], group: "work" },
+  { href: "/invest", label: "Investor pitches", icon: "rocket", roles: ["incubatee"], group: "work" },
+  { href: "/invest", label: "Investment proposals", icon: "rocket", roles: APPLICANT_VIEWERS, group: "work" },
+  { href: "/reports", label: "Reports", icon: "chart", roles: REPORTERS, group: "work" },
+  { href: "/broadcast", label: "Broadcast", icon: "megaphone", roles: ["executive", "manager", "ceo", "admin_it"], group: "work" },
+  { href: "/posts", label: "Blog posts", icon: "pen", roles: ["staff", "admin_it"], group: "work" },
+  { href: "/staff", label: "Team", icon: "team", roles: ["ceo"], group: "work" },
+  { href: "/admin", label: "Admin", icon: "gear", roles: ["ceo", "admin_it"], group: "work" },
+  { href: "/startups", label: "Startup directory", icon: "grid", roles: ALL, group: "work" },
+];
+
+function Avatar({ name, image, className = "w-9 h-9" }: { name: string; image?: string; className?: string }) {
+  if (image) {
+    // Google profile photo: an external URL, not worth the image optimiser
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={image} alt="" className={`${className} rounded-full object-cover border-2 border-white shadow-sm`} />;
+  }
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
+  return (
+    <span aria-hidden="true" className={`${className} rounded-full bg-brand text-white font-display font-bold text-sm flex items-center justify-center border-2 border-white shadow-sm`}>
+      {initials || "?"}
+    </span>
+  );
+}
+
+function SideNav({ links, pathname, onNavigate }: { links: NavLink[]; pathname: string; onNavigate?: () => void }) {
+  const isActive = (href: string) => pathname === href || (href !== "/dashboard" && pathname.startsWith(href + "/"));
+  const section = (title: string, items: NavLink[]) => items.length > 0 && (
+    <div className="mt-6 first:mt-0">
+      <p className="px-4 mb-2 text-[11px] font-mono font-semibold uppercase tracking-wider text-faint">{title}</p>
+      <ul className="space-y-1">
+        {items.map((l) => {
+          const active = isActive(l.href);
+          return (
+            <li key={l.href + l.label}>
+              <Link href={l.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
+                className={`group flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-body transition-all duration-200 ${
+                  active ? "bg-leaf-50 text-brand font-semibold shadow-[0_6px_16px_-8px_rgba(63,122,22,0.45)]" : "text-secondary hover:bg-bg hover:text-navy hover:translate-x-0.5"}`}>
+                <Icon name={l.icon} className={`w-5 h-5 flex-shrink-0 transition-colors ${active ? "text-brand" : "text-muted group-hover:text-brand"}`} />
+                <span className="truncate">{l.label}</span>
+                {active && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-brand" aria-hidden="true" />}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+  return (
+    <nav aria-label="Portal" className="flex-1 overflow-y-auto px-3 py-4">
+      {section("Overview", links.filter((l) => l.group === "main"))}
+      {section("Workspace", links.filter((l) => l.group === "work"))}
+    </nav>
+  );
+}
+
+function Brand() {
+  return (
+    <Link href="/dashboard" className="flex items-center gap-3 px-6 h-20 flex-shrink-0">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/cimp-biif-logo.jpg" alt="" className="h-11 w-auto rounded-md" />
+      <span>
+        <span className="block font-display text-lg font-bold text-navy leading-tight">CIMP-BIIF</span>
+        <span className="block text-[11px] font-body text-muted leading-tight">Incubation portal</span>
+      </span>
+    </Link>
+  );
+}
+
+// Link to the public website: a card where the screen is tall enough, a single row otherwise
+function SiteCard() {
+  return (
+    <div className="flex-shrink-0 border-t border-border">
+      <div className="hidden [@media(min-height:940px)]:block m-4 rounded-2xl p-4 text-white bg-gradient-to-br from-leaf-600 to-navy relative overflow-hidden">
+        <span aria-hidden="true" className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-white/10" />
+        <span aria-hidden="true" className="absolute right-3 top-3 w-10 h-10 rounded-full bg-brand-2/30" />
+        <p className="relative font-display font-bold leading-snug">Public website</p>
+        <p className="relative text-xs text-white/80 mt-1">Directory, programmes and how to apply.</p>
+        <Link href="/" className="relative mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-brand text-xs font-semibold hover:bg-leaf-50">
+          <Icon name="globe" className="w-4 h-4" /> Open site
+        </Link>
+      </div>
+      <Link href="/" className="[@media(min-height:940px)]:hidden flex items-center gap-3 mx-3 my-3 px-4 py-2.5 rounded-xl text-sm font-body text-secondary hover:bg-bg hover:text-brand">
+        <Icon name="globe" className="w-5 h-5 text-muted" /> Public website
+      </Link>
+    </div>
+  );
 }
 
 export default function Navbar({ user }: NavbarProps) {
@@ -61,28 +164,23 @@ export default function Navbar({ user }: NavbarProps) {
   const [notifCount, setNotifCount] = useState(0);
   const [notifs, setNotifs] = useState<any[]>([]);
   const [showNotifs, setShowNotifs] = useState(false);
-
-  // New state for Profile Dropdown
   const [showProfile, setShowProfile] = useState(false);
-  const [showMore, setShowMore] = useState(false);
-  const [showMobile, setShowMobile] = useState(false);
-  const moreRef = useRef<HTMLDivElement>(null);
-
+  const [drawer, setDrawer] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdowns when clicking outside
+  // Close dropdowns on an outside click, and everything on Escape
   useEffect(() => {
     function handleClick(e: MouseEvent) {
-      if (notifRef.current && !notifRef.current.contains(e.target as Node))
-        setShowNotifs(false);
-      if (profileRef.current && !profileRef.current.contains(e.target as Node))
-        setShowProfile(false);
-      if (moreRef.current && !moreRef.current.contains(e.target as Node))
-        setShowMore(false);
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) setShowNotifs(false);
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) setShowProfile(false);
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") { setShowNotifs(false); setShowProfile(false); setDrawer(false); }
     }
     document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKey);
+    return () => { document.removeEventListener("mousedown", handleClick); document.removeEventListener("keydown", handleKey); };
   }, []);
 
   useEffect(() => {
@@ -90,6 +188,9 @@ export default function Navbar({ user }: NavbarProps) {
     const interval = setInterval(fetchNotifs, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  // The drawer closes when the page changes
+  useEffect(() => { setDrawer(false); }, [pathname]);
 
   async function fetchNotifs() {
     try {
@@ -112,246 +213,143 @@ export default function Navbar({ user }: NavbarProps) {
     router.push("/login");
   }
 
-  const ALL = ["incubatee", "mentor", ...OFFICE_ROLES];
-  const REPORTERS = ["executive", "manager", "sr_manager", "ceo", "admin_it"];
-  // primary = always in the bar; the rest sit under "More" (PRD: role-specific navigation)
-  const links = [
-    { href: "/dashboard", label: "Dashboard", roles: ["incubatee", ...OFFICE_ROLES], primary: true },
-    { href: "/mentor", label: "Mentor hub", roles: ["mentor"], primary: true },
-    { href: "/apply", label: "Apply", roles: ["incubatee"], primary: true },
-    { href: "/connect", label: "Find a mentor", roles: ["incubatee"], primary: true },
-    { href: "/approvals", label: "Applications", roles: APPLICANT_VIEWERS, primary: true },
-    { href: "/network", label: "Network", roles: APPLICANT_VIEWERS, primary: true },
-    { href: "/qpr", label: "Progress", roles: ["incubatee", ...APPLICANT_VIEWERS], primary: true },
-    { href: "/messages", label: "Messages", roles: ["incubatee", "mentor", ...APPLICANT_MESSENGERS], primary: true },
-    { href: "/invest", label: "Invest", roles: ["mentor"], primary: true },
-    // BIIF 2.0 (Phase 3)
-    { href: "/finance", label: "Finance", roles: ["accounts"], primary: true },
-    { href: "/social", label: "Social media", roles: ["social_media"], primary: true },
-    { href: "/finance", label: "Finance", roles: OFFICE_ROLES.filter((r) => r !== "accounts") as string[], primary: false },
-    { href: "/crm", label: "Partners (CRM)", roles: ["executive", "manager", "sr_manager", "ceo", "admin_it"], primary: false },
-    { href: "/hr", label: "HR", roles: OFFICE_ROLES as string[], primary: false },
-    { href: "/social", label: "Social media", roles: ["admin_it", "ceo"], primary: false },
-    { href: "/invest", label: "Investor pitches", roles: ["incubatee"], primary: false },
-    { href: "/invest", label: "Investment proposals", roles: APPLICANT_VIEWERS, primary: false },
-    { href: "/reports", label: "Reports", roles: REPORTERS, primary: false },
-    { href: "/broadcast", label: "Broadcast", roles: ["executive", "manager", "ceo", "admin_it"], primary: false },
-    { href: "/posts", label: "Blog posts", roles: ["staff", "admin_it"], primary: false },
-    { href: "/staff", label: "Team", roles: ["ceo"], primary: false },
-    { href: "/admin", label: "Admin", roles: ["ceo", "admin_it"], primary: false },
-    { href: "/startups", label: "Directory", roles: ALL, primary: false },
-  ].filter((l) => l.roles.includes(user.role));
-  const primaryLinks = links.filter((l) => l.primary);
-  const moreLinks = links.filter((l) => !l.primary);
-  const moreActive = moreLinks.some((l) => l.href === pathname);
+  const links = LINKS.filter((l) => l.roles.includes(user.role));
+  const searchesApplications = APPLICANT_VIEWERS.includes(user.role);
 
-  // Generate Avatar URL based on name if user doesn't have one
-  const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=0D8ABC&color=fff&size=128`;
+  // Search: applications for the office, the startup directory for everyone else
+  function search(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+    if (!q) return;
+    const base = searchesApplications ? "/approvals" : "/startups";
+    const url = `${base}?q=${encodeURIComponent(q)}`;
+    // The applications page reads ?q= when it opens, so reload it if it is already open
+    if (pathname === base && base === "/approvals") window.location.assign(url);
+    else router.push(url);
+  }
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-lg border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        {/* 1. Logo Section */}
-        <div className="flex items-center gap-8">
-          <Link href="/dashboard" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-leaf-700 to-indigo-700 flex items-center justify-center shadow-sm">
-              <span
-                className="text-white font-bold text-lg"
-                style={{ fontFamily: "serif" }}
-              >
-                C
-              </span>
+    <>
+      {/* Sidebar (wide screens) */}
+      <aside id="app-sidebar" className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-64 flex-col bg-white border-r border-border">
+        <Brand />
+        <SideNav links={links} pathname={pathname} />
+        <SiteCard />
+      </aside>
+
+      {/* Drawer (phones and tablets) */}
+      {drawer && (
+        <div className="lg:hidden fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Menu">
+          <button aria-label="Close menu" onClick={() => setDrawer(false)} className="absolute inset-0 bg-navy/40 backdrop-blur-sm animate-fade-in" />
+          <div className="drawer-in absolute inset-y-0 left-0 w-72 max-w-[85%] bg-white flex flex-col shadow-card-lg">
+            <div className="flex items-center justify-between pr-3">
+              <Brand />
+              <button onClick={() => setDrawer(false)} aria-label="Close menu" className="p-2 rounded-lg hover:bg-bg text-secondary"><Icon name="close" /></button>
             </div>
-            <span className="font-display text-lg font-bold text-slate-800 hidden sm:block tracking-tight">
-              CIMP-BIIF
-            </span>
-          </Link>
-
-          {/* 2. Navigation Links (Desktop) */}
-          <div className="hidden md:flex items-center gap-1">
-            {primaryLinks.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="group relative px-3 py-2"
-              >
-                <span
-                  className={`text-sm font-medium transition-colors ${
-                    pathname === l.href
-                      ? "text-leaf-700"
-                      : "text-slate-600 group-hover:text-slate-900"
-                  }`}
-                >
-                  {l.label}
-                </span>
-                {/* Active Indicator Dot */}
-                {pathname === l.href && (
-                  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-leaf-700" />
-                )}
-              </Link>
-            ))}
-            {moreLinks.length > 0 && (
-              <div className="relative" ref={moreRef}>
-                <button onClick={() => setShowMore((v) => !v)} aria-expanded={showMore} aria-haspopup="menu"
-                  className={`px-3 py-2 text-sm font-medium flex items-center gap-1 ${moreActive ? "text-leaf-700" : "text-slate-600 hover:text-slate-900"}`}>
-                  More <ChevronDown />
-                </button>
-                {showMore && (
-                  <div role="menu" className="absolute left-0 top-10 w-52 bg-white rounded-xl shadow-xl border border-slate-100 py-1 z-50">
-                    {moreLinks.map((l) => (
-                      <Link key={l.href + l.label} href={l.href} role="menuitem" onClick={() => setShowMore(false)}
-                        className={`block px-4 py-2 text-sm ${pathname === l.href ? "text-leaf-700 font-semibold" : "text-slate-700 hover:bg-slate-50"}`}>{l.label}</Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+            <SideNav links={links} pathname={pathname} onNavigate={() => setDrawer(false)} />
+            <SiteCard />
           </div>
-        </div>
-
-        {/* 3. Right Side: Search, Notifications, Profile */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          {/* Mobile menu */}
-          <button onClick={() => setShowMobile((v) => !v)} aria-expanded={showMobile} aria-controls="mobile-nav" aria-label="Menu"
-            className="md:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-700">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={showMobile ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
-          </button>
-
-          {/* Notifications */}
-          <div className="relative" ref={notifRef}>
-            <button
-              onClick={() => {
-                setShowNotifs(!showNotifs);
-                if (!showNotifs && notifCount > 0) markAllRead();
-              }}
-              className="relative p-2 rounded-full hover:bg-slate-100 transition-colors text-slate-600"
-            >
-              <BellIcon />
-              {notifCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-white" />
-              )}
-            </button>
-
-            {/* Notification Dropdown */}
-            {showNotifs && (
-              <div className="absolute right-0 top-12 w-80 bg-white rounded-xl shadow-2xl border border-slate-100 overflow-hidden animate-fade-in py-2">
-                <div className="px-4 py-2 border-b border-slate-50 flex justify-between items-center">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Notifications
-                  </span>
-                  {notifCount > 0 && (
-                    <button
-                      onClick={markAllRead}
-                      className="text-xs text-leaf-700 hover:text-leaf-800 font-medium"
-                    >
-                      Mark all read
-                    </button>
-                  )}
-                </div>
-                <div className="max-h-64 overflow-y-auto">
-                  {notifs.length === 0 ? (
-                    <div className="text-center py-6 text-slate-400 text-sm">
-                      No new notifications
-                    </div>
-                  ) : (
-                    notifs.map((n: any) => (
-                      <div
-                        key={n._id}
-                        className={`px-4 py-3 border-b border-slate-50 hover:bg-slate-50 cursor-pointer ${!n.read ? "bg-leaf-50/30" : ""}`}
-                      >
-                        <p
-                          className={`text-sm ${n.read ? "text-slate-600" : "text-slate-900 font-semibold"}`}
-                        >
-                          {n.title}
-                        </p>
-                        <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">
-                          {n.message}
-                        </p>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Divider */}
-          <div className="h-6 w-px bg-slate-200 hidden sm:block" />
-
-          {/* Profile Dropdown (New Feature) */}
-          <div className="relative" ref={profileRef}>
-            <button
-              onClick={() => setShowProfile(!showProfile)}
-              className="flex items-center gap-2 pl-2 pr-1 py-1 rounded-full hover:bg-slate-100 transition-colors border border-transparent hover:border-slate-200"
-            >
-              <div className="text-right hidden sm:block">
-                <p className="text-xs font-bold text-slate-700 leading-tight">
-                  {user.name.split(" ")[0]}
-                </p>
-                <p className="text-[10px] text-slate-500 uppercase font-semibold tracking-wide">
-                  {ROLE_LABELS[user.role] ?? user.role}
-                </p>
-              </div>
-              <div className="relative">
-                {/* Google profile photo or generated avatar: external URLs, not worth the image optimiser */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={user.image || avatarUrl}
-                  alt={user.name}
-                  className="w-9 h-9 rounded-full border-2 border-white shadow-sm object-cover"
-                />
-                <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full" />
-              </div>
-              <ChevronDown />
-            </button>
-
-            {/* Profile Menu */}
-            {showProfile && (
-              <div className="absolute right-0 top-12 w-56 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden animate-fade-in z-50">
-                <div className="bg-slate-50 px-4 py-3 border-b border-slate-100">
-                  <p className="text-sm font-bold text-slate-800">
-                    {user.name}
-                  </p>
-                  <p className="text-xs text-slate-500 truncate">
-                    {user.email}
-                  </p>
-                </div>
-                <div className="py-1">
-                  <Link
-                    href="/settings"
-                    className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-leaf-700"
-                  >
-                    Settings
-                  </Link>
-                  <Link
-                    href="/profile"
-                    className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-leaf-700"
-                  >
-                    Your Profile
-                  </Link>
-                </div>
-                <div className="border-t border-slate-100 py-1">
-                  <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
-                  >
-                    <LogoutIcon />
-                    Sign out
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-      {showMobile && (
-        <div id="mobile-nav" className="md:hidden border-t border-slate-200 bg-white px-4 py-3 grid grid-cols-2 gap-1">
-          {links.map((l) => (
-            <Link key={l.href + l.label} href={l.href} onClick={() => setShowMobile(false)}
-              className={`px-3 py-2 rounded-lg text-sm ${pathname === l.href ? "bg-leaf-50 text-leaf-700 font-semibold" : "text-slate-700 hover:bg-slate-50"}`}>{l.label}</Link>
-          ))}
         </div>
       )}
-    </nav>
+
+      {/* Top bar */}
+      <header className="sticky top-0 z-50 h-16 bg-white/85 backdrop-blur-lg border-b border-border">
+        <div className="h-full px-4 sm:px-6 flex items-center gap-3">
+          <button onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer}
+            className="lg:hidden p-2 rounded-lg hover:bg-bg text-secondary"><Icon name="menu" /></button>
+          <Link href="/dashboard" className="lg:hidden font-display font-bold text-navy">CIMP-BIIF</Link>
+
+          <form onSubmit={search} role="search" className="hidden md:flex items-center flex-1 max-w-md">
+            <label className="relative w-full">
+              <span className="sr-only">{searchesApplications ? "Search applications" : "Search startups"}</span>
+              <Icon name="search" className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-brand" />
+              <input name="q" type="search" placeholder={searchesApplications ? "Search applications, founders, sectors…" : "Search startups…"}
+                className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-bg border border-transparent text-sm font-body text-navy placeholder:text-faint focus:outline-none focus:bg-white focus:border-brand-2 focus:shadow-blue transition" />
+            </label>
+          </form>
+
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            {links.some((l) => l.href === "/messages") && (
+              <Link href="/messages" aria-label="Messages" className={`p-2.5 rounded-xl transition-colors ${pathname === "/messages" ? "bg-leaf-50 text-brand" : "text-secondary hover:bg-bg hover:text-brand"}`}>
+                <Icon name="chat" />
+              </Link>
+            )}
+
+            {/* Notifications */}
+            <div className="relative" ref={notifRef}>
+              <button
+                onClick={() => { setShowNotifs(!showNotifs); if (!showNotifs && notifCount > 0) markAllRead(); }}
+                aria-label={`Notifications${notifCount ? ` (${notifCount} unread)` : ""}`} aria-expanded={showNotifs}
+                className="relative p-2.5 rounded-xl text-secondary hover:bg-bg hover:text-brand transition-colors"
+              >
+                <Icon name="bell" />
+                {notifCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-saffron-500 opacity-60 hero-ping" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-saffron-500 border-2 border-white" />
+                  </span>
+                )}
+              </button>
+              {showNotifs && (
+                <div className="absolute right-0 top-12 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-card-lg border border-border overflow-hidden animate-fade-in">
+                  <div className="px-4 py-3 border-b border-border flex justify-between items-center">
+                    <span className="text-xs font-bold text-muted uppercase tracking-wider">Notifications</span>
+                    {notifCount > 0 && <button onClick={markAllRead} className="text-xs text-brand font-semibold">Mark all read</button>}
+                  </div>
+                  <div className="max-h-80 overflow-y-auto">
+                    {notifs.length === 0 ? (
+                      <div className="text-center py-8 text-muted text-sm font-body">No new notifications</div>
+                    ) : notifs.map((n: any) => (
+                      <div key={n._id} className={`px-4 py-3 border-b border-border last:border-0 ${!n.read ? "bg-leaf-50/50" : ""}`}>
+                        <p className={`text-sm font-body ${n.read ? "text-secondary" : "text-navy font-semibold"}`}>{n.title}</p>
+                        <p className="text-xs text-muted mt-0.5 line-clamp-2 font-body">{n.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="h-8 w-px bg-border mx-1 hidden sm:block" />
+
+            {/* Profile */}
+            <div className="relative" ref={profileRef}>
+              <button onClick={() => setShowProfile(!showProfile)} aria-expanded={showProfile} aria-haspopup="menu"
+                className="flex items-center gap-3 pl-2 pr-1.5 py-1 rounded-xl hover:bg-bg transition-colors">
+                <span className="text-right hidden sm:block">
+                  <span className="block text-sm font-bold text-navy leading-tight">{user.name.split(" ")[0]}</span>
+                  <span className="block text-[11px] text-muted font-body leading-tight">{ROLE_LABELS[user.role] ?? user.role}</span>
+                </span>
+                <span className="relative">
+                  <Avatar name={user.name} image={user.image} />
+                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-brand-2 border-2 border-white rounded-full" aria-hidden="true" />
+                </span>
+                <Icon name="chevron" className={`w-4 h-4 text-muted transition-transform ${showProfile ? "rotate-180" : ""}`} />
+              </button>
+              {showProfile && (
+                <div role="menu" className="absolute right-0 top-14 w-60 bg-white rounded-2xl shadow-card-lg border border-border overflow-hidden animate-fade-in z-50">
+                  <div className="px-4 py-3 border-b border-border flex items-center gap-3">
+                    <Avatar name={user.name} image={user.image} className="w-10 h-10" />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold text-navy truncate">{user.name}</span>
+                      <span className="block text-xs text-muted truncate">{user.email}</span>
+                    </span>
+                  </div>
+                  <div className="py-1">
+                    <Link href="/profile" role="menuitem" className="flex items-center gap-2.5 px-4 py-2 text-sm text-secondary hover:bg-bg hover:text-brand"><Icon name="user" className="w-4 h-4" /> Your profile</Link>
+                    <Link href="/settings" role="menuitem" className="flex items-center gap-2.5 px-4 py-2 text-sm text-secondary hover:bg-bg hover:text-brand"><Icon name="gear" className="w-4 h-4" /> Settings</Link>
+                  </div>
+                  <div className="border-t border-border py-1">
+                    <button onClick={handleLogout} role="menuitem" className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                      <Icon name="logout" className="w-4 h-4" /> Sign out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+    </>
   );
 }

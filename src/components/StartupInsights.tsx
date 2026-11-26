@@ -12,6 +12,14 @@ import CountUp from "@/components/CountUp";
 const fmt = (n: number | string) => (typeof n === "number" ? n.toLocaleString("en-IN") : n);
 const pct = (n: number, total: number) => (total ? `${((n * 100) / total).toFixed(1)}%` : "0%");
 const FIGURES = "/admin?tab=content"; // where the reported figures are kept
+// Tile icons (24×24 outline paths)
+const TILE_ICONS: Record<string, string> = {
+  rocket: "M5 19c1-3 2-4 4-5m-4 5 5-1M14 4c3 0 6 3 6 6l-6 6-6-6zm1 4h.01M9 14l-3 1 1-3",
+  mentors: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c0-4 3-6 7-6s7 2 7 6m1-10a3 3 0 1 0 0-6m2 16c0-3-1-5-3-5.5",
+  briefcase: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
+  ripple: "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm-4.2 3.2a6 6 0 0 1 0-8.4m8.4 0a6 6 0 0 1 0 8.4M5 19a10 10 0 0 1 0-14m14 0a10 10 0 0 1 0 14",
+};
+
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
 function Card({ title, href, linkLabel, note, children, className = "", d = 0 }: {
@@ -99,10 +107,10 @@ export default async function StartupInsights() {
   const known = new Set<string>(SECTORS);
 
   const kpis = [
-    { label: "Startups incubated", value: e.incubated, accent: "bg-brand", href: "/startups", hint: "Open the startup directory" },
-    { label: "External mentors & industry experts", value: e.mentors, accent: "bg-brand", href: "/network", hint: "Open the mentor network" },
-    { label: "Direct jobs created by incubatees", value: e.directJobs, accent: "bg-brand", href: FIGURES, hint: "See the reported figures" },
-    { label: "Indirect jobs created by incubatees", value: e.indirectJobs, accent: "bg-saffron-500", href: FIGURES, hint: "See the reported figures" },
+    { label: "Startups incubated", value: e.incubated, icon: "rocket", tone: "bg-leaf-50 text-brand border-leaf-100", href: "/startups", hint: "Open the startup directory" },
+    { label: "External mentors & industry experts", value: e.mentors, icon: "mentors", tone: "bg-leaf-50 text-brand border-leaf-100", href: "/network", hint: "Open the mentor network" },
+    { label: "Direct jobs created by incubatees", value: e.directJobs, icon: "briefcase", tone: "bg-leaf-50 text-brand border-leaf-100", href: FIGURES, hint: "See the reported figures" },
+    { label: "Indirect jobs created by incubatees", value: e.indirectJobs, icon: "ripple", tone: "bg-saffron-50 text-saffron-600 border-saffron-100", href: FIGURES, hint: "See the reported figures" },
   ];
 
   return (
@@ -117,11 +125,15 @@ export default async function StartupInsights() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map((k, i) => (
           <Link key={k.label} href={k.href} title={k.hint} style={delay(i * 80)}
-            className="dash-rise dash-lift group relative block bg-white border border-border rounded-2xl p-5 pl-6 shadow-card overflow-hidden">
-            <span className={`absolute left-0 top-4 bottom-4 w-1.5 rounded-r ${k.accent} transition-all group-hover:top-2 group-hover:bottom-2`} aria-hidden="true" />
-            <span className="block text-xs sm:text-sm font-body font-semibold text-muted leading-snug pr-4">{k.label}</span>
-            <span className="block mt-3 font-display text-3xl sm:text-4xl font-bold text-brand tabular-nums"><CountUp value={k.value} /></span>
-            <span aria-hidden="true" className="absolute top-4 right-4 text-muted opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0">→</span>
+            className="dash-rise dash-lift group relative block bg-white border border-border rounded-2xl p-4 sm:p-5 shadow-card overflow-hidden">
+            <span className="flex items-start justify-between gap-2">
+              <span className={`w-11 h-11 rounded-xl border flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 ${k.tone}`} aria-hidden="true">
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d={TILE_ICONS[k.icon]} /></svg>
+              </span>
+              <span aria-hidden="true" className="text-muted opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0">→</span>
+            </span>
+            <span className="block mt-4 font-display text-3xl font-bold text-navy tabular-nums leading-none whitespace-nowrap"><CountUp value={k.value} /></span>
+            <span className="block mt-2 text-xs sm:text-sm font-body text-muted leading-snug">{k.label}</span>
           </Link>
         ))}
       </div>

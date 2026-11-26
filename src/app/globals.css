@@ -207,3 +207,11 @@ body {
   .dash-rise, .dash-bar { animation: none; opacity: 1; transform: none; }
   .dash-lift:hover, .dash-lift:focus-visible { transform: none; }
 }
+
+/* ─── Signed-in app shell (src/components/Navbar.tsx): room for the fixed sidebar ─── */
+@media (min-width: 1024px) {
+  body:has(#app-sidebar) { padding-left: 16rem; }
+}
+.drawer-in { animation: drawerIn .28s cubic-bezier(.22,1,.36,1); }
+@keyframes drawerIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .drawer-in { animation: none; } }
