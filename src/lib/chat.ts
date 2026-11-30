@@ -3,13 +3,17 @@
 //   application   incubatee (owner) ↔ office            stored in Message
 //   connection    incubatee ↔ mentor, once active       stored in ChatMessage, office can read (oversight)
 //   mentor_office mentor/investor ↔ incubation office    stored in ChatMessage, threadId = mentor's user id
+//   team          every office user, one shared channel  stored in ChatMessage, threadId = TEAM_THREAD_ID
 import { prisma } from "@/lib/prisma";
 import { APPROVAL_RANK, canMessageApplicants, isOfficeRole, ROLE_LABELS } from "@/lib/workflow";
 import { MENTOR_REVIEW_RANK } from "@/lib/network";
 import { notify, notifyRank } from "@/lib/notify";
 
-export type ThreadType = "application" | "connection" | "mentor_office";
-export const THREAD_TYPES: ThreadType[] = ["application", "connection", "mentor_office"];
+export type ThreadType = "application" | "connection" | "mentor_office" | "team";
+export const THREAD_TYPES: ThreadType[] = ["application", "connection", "mentor_office", "team"];
+
+/** The single office team channel. Shared by many readers, so read state is kept per user in the browser. */
+export const TEAM_THREAD_ID = "officeteamchannel00000001";
 
 type SessionUser = { userId: string; name: string; role: string };
 
@@ -80,6 +84,11 @@ export async function threadAccess(user: SessionUser, type: ThreadType, id: stri
     if (office && isNetworkOffice(user.role))
       return { canRead: true, canPost: true, recipients: [mentor.id], label: mentor.name };
     return NONE;
+  }
+
+  if (type === "team") {
+    if (id !== TEAM_THREAD_ID || !isOfficeRole(user.role)) return NONE;
+    return { canRead: true, canPost: true, recipients: [], label: "Office team", notice: "Visible to everyone in the CIMP-BIIF office team." };
   }
 
   return NONE;

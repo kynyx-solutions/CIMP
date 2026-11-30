@@ -32,8 +32,9 @@ export async function GET(req: NextRequest) {
   } else {
     const where = { threadType: t.type, threadId: t.id };
     messages = await prisma.chatMessage.findMany({ where, orderBy: { createdAt: "asc" } });
-    // Office oversight reads must not mark a mentor conversation as read for its participants
-    if (access.canPost || access.recipients.length)
+    // Office oversight reads must not mark a mentor conversation as read for its participants, and the
+    // shared team channel keeps no per-message read flag (each browser remembers what it has seen)
+    if (t.type !== "team" && (access.canPost || access.recipients.length))
       await prisma.chatMessage.updateMany({ where: { ...where, ...fromOthers(user.userId), read: false }, data: { read: true } });
   }
   return NextResponse.json({

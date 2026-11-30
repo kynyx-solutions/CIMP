@@ -6,9 +6,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import StageBadge from '@/components/StageBadge';
 import { ROLE_LABELS } from '@/lib/workflow';
+import { markTeamSeen, threadsUrl } from '@/lib/chat-client';
 
 type Thread = {
-  type: 'application' | 'connection' | 'mentor_office'; id: string; title: string; subtitle: string; group: string;
+  type: 'application' | 'connection' | 'mentor_office' | 'team'; id: string; title: string; subtitle: string; group: string;
   unread: number; lastAt: string | null; lastText: string | null; stage?: string;
 };
 type Msg = { _id: string; senderName: string; senderRole: string; content: string; createdAt: string; mine: boolean };
@@ -45,7 +46,7 @@ function Inbox() {
   }, [router]);
 
   const loadThreads = useCallback(async () => {
-    const res = await fetch('/api/chat/threads');
+    const res = await fetch(threadsUrl());
     if (res.ok) setThreads((await res.json()).threads);
   }, []);
 
@@ -53,7 +54,7 @@ function Inbox() {
     if (!quiet) setLoading(true);
     const res = await fetch(`/api/chat?type=${t.type}&id=${t.id}`);
     const d = await res.json();
-    if (res.ok) { setMsgs(d.messages); setMeta({ canPost: d.canPost, notice: d.notice, label: d.label }); setError(''); }
+    if (res.ok) { setMsgs(d.messages); setMeta({ canPost: d.canPost, notice: d.notice, label: d.label }); setError(''); if (t.type === 'team') markTeamSeen(); }
     else setError(d.error || 'Could not open this conversation');
     if (!quiet) setLoading(false);
   }, []);

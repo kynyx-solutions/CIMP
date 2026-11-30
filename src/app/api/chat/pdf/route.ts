@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     ? await prisma.message.findMany({ where: { applicationId: id }, orderBy: { createdAt: "asc" } })
     : await prisma.chatMessage.findMany({ where: { threadType: type, threadId: id }, orderBy: { createdAt: "asc" } });
 
-  const kind = type === "application" ? "Applicant and office" : type === "connection" ? "Founder and mentor" : "Mentor and office";
+  const kind = type === "application" ? "Applicant and office" : type === "connection" ? "Founder and mentor" : type === "team" ? "Office team" : "Mentor and office";
   const pdf = await PdfBuilder.create(`Conversation: ${access.label}`, `${kind} · ${messages.length} message${messages.length === 1 ? "" : "s"}`);
   if (!messages.length) pdf.text("No messages.", { color: MUTED });
   for (const m of messages) {

@@ -1,11 +1,12 @@
 "use client";
 // Signed-in app shell: a left sidebar with the role's pages (a drawer on phones) and a top bar with
-// search, notifications and the profile menu. Rendered at the top of every signed-in page; the
+// search, notifications and the profile menu, plus the chat dock (src/components/ChatDock.tsx). Rendered at the top of every signed-in page; the
 // page content shifts right of the sidebar through `body:has(#app-sidebar)` in globals.css.
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { APPLICANT_MESSENGERS, APPLICANT_VIEWERS, OFFICE_ROLES, ROLE_LABELS } from "@/lib/workflow";
+import ChatDock from "@/components/ChatDock";
 
 // 24×24 outline icons (stroke paths)
 const ICONS: Record<string, string> = {
@@ -62,7 +63,7 @@ const LINKS: NavLink[] = [
   { href: "/approvals", label: "Applications", icon: "apps", roles: APPLICANT_VIEWERS, group: "main" },
   { href: "/network", label: "Network", icon: "network", roles: APPLICANT_VIEWERS, group: "main" },
   { href: "/qpr", label: "Progress", icon: "chart", roles: ["incubatee", ...APPLICANT_VIEWERS], group: "main" },
-  { href: "/messages", label: "Messages", icon: "chat", roles: ["incubatee", "mentor", ...APPLICANT_MESSENGERS], group: "main" },
+  { href: "/messages", label: "Messages", icon: "chat", roles: ["incubatee", "mentor", ...APPLICANT_MESSENGERS, "admin_it", "accounts", "social_media"], group: "main" },
   { href: "/invest", label: "Invest", icon: "rocket", roles: ["mentor"], group: "main" },
   { href: "/finance", label: "Finance", icon: "coin", roles: ["accounts"], group: "main" },
   { href: "/social", label: "Social media", icon: "megaphone", roles: ["social_media"], group: "main" },
@@ -350,6 +351,9 @@ export default function Navbar({ user }: NavbarProps) {
           </div>
         </div>
       </header>
+
+      {/* Chat on every signed-in page */}
+      <ChatDock />
     </>
   );
 }

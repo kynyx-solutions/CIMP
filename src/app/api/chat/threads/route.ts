@@ -2,8 +2,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/session";
-import { canMessageApplicants } from "@/lib/workflow";
-import { fromOthers, isNetworkOffice, type ThreadType } from "@/lib/chat";
+import { canMessageApplicants, isOfficeRole } from "@/lib/workflow";
+import { fromOthers, isNetworkOffice, TEAM_THREAD_ID, type ThreadType } from "@/lib/chat";
 
 type Thread = {
   type: ThreadType; id: string; title: string; subtitle: string; group: string;
@@ -101,6 +101,21 @@ export async function GET(req: NextRequest) {
       subtitle: office ? "Accepted connection" : user.role === "mentor" ? c.incubatee.name : "Mentor",
       unread: unreadChatBy.get(key("connection", c.id)) ?? 0,
       lastAt: l?.createdAt.toISOString() ?? null, lastText: l?.content ?? null,
+    });
+  }
+
+  // ── Office team channel: every office user. Unread = others' messages after ?teamSince (kept by the browser) ──
+  if (isOfficeRole(user.role)) {
+    const since = new Date(req.nextUrl.searchParams.get("teamSince") ?? "");
+    const where = { threadType: "team", threadId: TEAM_THREAD_ID };
+    const [l, unread] = await Promise.all([
+      prisma.chatMessage.findFirst({ where, orderBy: { createdAt: "desc" }, select: { content: true, createdAt: true, senderName: true } }),
+      Number.isNaN(since.getTime()) ? Promise.resolve(0)
+        : prisma.chatMessage.count({ where: { ...where, ...fromOthers(user.userId), createdAt: { gt: since } } }),
+    ]);
+    threads.push({
+      type: "team", id: TEAM_THREAD_ID, group: "Office team", title: "Office team", subtitle: "Everyone in the CIMP-BIIF office",
+      unread, lastAt: l?.createdAt.toISOString() ?? null, lastText: l ? `${l.senderName.split(" ")[0]}: ${l.content}` : null,
     });
   }
 
