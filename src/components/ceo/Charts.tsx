@@ -1,5 +1,5 @@
 "use client";
-// Small SVG charts for the CEO dashboard: line, donut, bars, ring and a card carousel.
+// Small SVG charts for the CEO dashboard: line, donut, bars and a card carousel.
 // Each animates in once (lines draw, slices sweep, bars rise) and shows a dark tooltip on hover
 // or keyboard focus; motion is skipped for people who ask for reduced motion.
 import { useEffect, useRef, useState } from "react";
@@ -204,26 +204,6 @@ export function Bars({ bars, color = "#3F7A16", height = 230 }: { bars: Bar[]; c
           );
         })}
       </ul>
-    </div>
-  );
-}
-
-// ─── Ring progress ─────────────────────────────────────────────────────────────
-export function Ring({ value, total, color = "#E8731A" }: { value: number; total: number; color?: string }) {
-  const [ref, shown] = useShown<HTMLDivElement>();
-  const frac = total ? Math.min(1, value / total) : 0;
-  const r = 52, C = 2 * Math.PI * r;
-  return (
-    <div ref={ref} className="relative w-32 h-32 flex-shrink-0">
-      <svg viewBox="0 0 128 128" className="w-full h-full -rotate-90" role="img" aria-label={`${value} of ${total} (${Math.round(frac * 100)}%)`}>
-        <circle cx={64} cy={64} r={r} fill="none" stroke="#FDE3CC" strokeWidth={12} />
-        <circle cx={64} cy={64} r={r} fill="none" stroke={color} strokeWidth={12} strokeLinecap="round"
-          strokeDasharray={C} strokeDashoffset={shown ? C * (1 - frac) : C} style={{ transition: "stroke-dashoffset 1.3s cubic-bezier(.22,1,.36,1)" }} />
-      </svg>
-      <div className="absolute inset-4 rounded-full bg-saffron-50 flex flex-col items-center justify-center">
-        <span className="font-display text-2xl font-bold text-navy">{Math.round(frac * 100)}%</span>
-        <span className="text-[10px] text-muted">{value} of {total}</span>
-      </div>
     </div>
   );
 }
