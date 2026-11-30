@@ -212,10 +212,9 @@ body {
 
 /* ─── Signed-in app shell (src/components/Navbar.tsx): room for the fixed sidebar ─── */
 @media (min-width: 1024px) {
-  body:has(#app-sidebar) { padding-left: 76px; transition: padding-left .3s ease-out; }
-  body:has(#app-sidebar[data-expanded="true"]) { padding-left: 16rem; }
+  body:has(#app-sidebar) { padding-left: 76px; }
 }
-@media (prefers-reduced-motion: reduce) { body:has(#app-sidebar), #app-sidebar { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { #app-sidebar { transition: none !important; } }
 .drawer-in { animation: drawerIn .28s cubic-bezier(.22,1,.36,1); }
 @keyframes drawerIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .drawer-in { animation: none; } }

@@ -1,7 +1,8 @@
 "use client";
 // Signed-in app shell: a left sidebar with the role's pages (a drawer on phones) and a top bar with
-// search, notifications and the profile menu, plus the chat dock (src/components/ChatDock.tsx). Rendered at the top of every signed-in page; the
-// page content shifts right of the sidebar through `body:has(#app-sidebar)` in globals.css.
+// search, notifications and the profile menu, plus the chat dock (src/components/ChatDock.tsx).
+// Rendered at the top of every signed-in page. The page content sits right of the icon-only sidebar
+// (`body:has(#app-sidebar)` in globals.css); the sidebar opens over the page.
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
@@ -34,6 +35,7 @@ const ICONS: Record<string, string> = {
   logout: "M16 16l4-4-4-4m4 4H9m4 8H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 21c0-4 3-6 7-6s7 2 7 6",
   chevron: "m6 9 6 6 6-6",
+  collapse: "m11 17-5-5 5-5m7 10-5-5 5-5",
   globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z",
 };
 
@@ -199,20 +201,20 @@ export default function Navbar({ user }: NavbarProps) {
   const [showNotifs, setShowNotifs] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  // Wide screens: icons only by default; the menu button expands the sidebar (remembered per browser)
-  const [expanded, setExpanded] = useState(false);
-  // Pointing at (or tabbing into) the collapsed sidebar opens it over the page until the pointer leaves
-  const [peek, setPeek] = useState(false);
-  const peekTimer = useRef<ReturnType<typeof setTimeout>>();
-  const openPeek = () => { clearTimeout(peekTimer.current); peekTimer.current = setTimeout(() => setPeek(true), 120); };
-  const closePeek = () => { clearTimeout(peekTimer.current); setPeek(false); };
-  useEffect(() => () => clearTimeout(peekTimer.current), []);
-  useEffect(() => { setPeek(false); }, [pathname]);
-  const wide = expanded || peek;
-  useEffect(() => { try { setExpanded(localStorage.getItem("cimp.sidebar") === "open"); } catch {} }, []);
-  function toggleSidebar() {
-    setExpanded((e) => { try { localStorage.setItem("cimp.sidebar", e ? "closed" : "open"); } catch {} return !e; });
-  }
+  // Wide screens: the sidebar shows icons only. It opens with names while the pointer is over it (or
+  // keyboard focus is inside it), or from the top-bar menu button; the « button closes it again.
+  const [open, setOpen] = useState(false);
+  const openTimer = useRef<ReturnType<typeof setTimeout>>();
+  const held = useRef(false); // after «, stay closed until the pointer leaves the sidebar
+  const sidebarRef = useRef<HTMLElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const hoverOpen = () => { if (held.current) return; clearTimeout(openTimer.current); openTimer.current = setTimeout(() => setOpen(true), 120); };
+  const hoverClose = () => { clearTimeout(openTimer.current); held.current = false; setOpen(false); };
+  const collapse = () => { clearTimeout(openTimer.current); held.current = true; setOpen(false); (document.activeElement as HTMLElement | null)?.blur(); };
+  useEffect(() => () => clearTimeout(openTimer.current), []);
+  useEffect(() => { setOpen(false); }, [pathname]);
+  // An earlier version could pin the sidebar open; forget that setting
+  useEffect(() => { try { localStorage.removeItem("cimp.sidebar"); } catch {} }, []);
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -221,9 +223,10 @@ export default function Navbar({ user }: NavbarProps) {
     function handleClick(e: MouseEvent) {
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) setShowNotifs(false);
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) setShowProfile(false);
+      if (!sidebarRef.current?.contains(e.target as Node) && !menuBtnRef.current?.contains(e.target as Node)) setOpen(false);
     }
     function handleKey(e: KeyboardEvent) {
-      if (e.key === "Escape") { setShowNotifs(false); setShowProfile(false); setDrawer(false); }
+      if (e.key === "Escape") { setShowNotifs(false); setShowProfile(false); setDrawer(false); setOpen(false); }
     }
     document.addEventListener("mousedown", handleClick);
     document.addEventListener("keydown", handleKey);
@@ -278,15 +281,22 @@ export default function Navbar({ user }: NavbarProps) {
   return (
     <>
       {/* Sidebar (wide screens) */}
-      <aside id="app-sidebar" data-expanded={expanded ? "true" : "false"}
-        onMouseEnter={expanded ? undefined : openPeek} onMouseLeave={expanded ? undefined : closePeek}
-        onFocus={expanded ? undefined : () => setPeek(true)}
-        onBlur={expanded ? undefined : (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setPeek(false); }}
+      <aside id="app-sidebar" ref={sidebarRef} onMouseEnter={hoverOpen} onMouseLeave={hoverClose}
+        onFocus={(e) => { if (!held.current && e.target instanceof HTMLElement && e.target.matches(":focus-visible")) setOpen(true); }}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}
         className={`hidden lg:flex fixed inset-y-0 left-0 flex-col bg-white border-r border-border overflow-hidden transition-[width,box-shadow] duration-200 ease-out ${
-          wide ? "w-64" : "w-[76px]"} ${peek && !expanded ? "z-[60] shadow-card-lg" : "z-40"}`}>
-        <Brand compact={!wide} />
-        <SideNav links={links} pathname={pathname} compact={!wide} />
-        <SiteCard compact={!wide} />
+          open ? "w-64 z-[60] shadow-card-lg" : "w-[76px] z-40"}`}>
+        <div className="relative flex-shrink-0">
+          <Brand compact={!open} />
+          {open && (
+            <button type="button" onClick={collapse} aria-label="Show icons only" title="Show icons only"
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-muted hover:bg-bg hover:text-brand transition-colors">
+              <Icon name="collapse" className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+        <SideNav links={links} pathname={pathname} compact={!open} />
+        <SiteCard compact={!open} />
       </aside>
 
       {/* Drawer (phones and tablets) */}
@@ -309,8 +319,8 @@ export default function Navbar({ user }: NavbarProps) {
         <div className="h-full px-4 sm:px-6 flex items-center gap-3">
           <button onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer}
             className="lg:hidden p-2 rounded-lg hover:bg-bg text-secondary"><Icon name="menu" /></button>
-          <button onClick={toggleSidebar} aria-label={expanded ? "Collapse menu" : "Expand menu"} aria-expanded={expanded} aria-controls="app-sidebar"
-            title={expanded ? "Collapse menu" : "Expand menu"}
+          <button ref={menuBtnRef} onClick={() => (open ? collapse() : (held.current = false, setOpen(true)))} aria-label={open ? "Show icons only" : "Show menu names"} aria-expanded={open} aria-controls="app-sidebar"
+            title={open ? "Show icons only" : "Show menu names"}
             className="hidden lg:inline-flex p-2 rounded-lg hover:bg-bg text-secondary hover:text-brand transition-colors"><Icon name="menu" /></button>
           <Link href="/dashboard" className="lg:hidden font-display font-bold text-navy">CIMP-BIIF</Link>
 
