@@ -1,12 +1,12 @@
-// CEO dashboard. Layout: a main column (figures, incubation trend, stages, sectors) and a side
-// column (review pipeline, mentors, SDG focus); then, full width, startups by UN SDG goal, ID cards
+// CEO dashboard. Layout: a main column (figures, incubation trend, stages) and a side column
+// (review pipeline, mentors); then, full width, startups by sector and by UN SDG goal, ID cards
 // and the directory, recent applications and the to-do list. Reported totals come from Website
 // content → "Startup ecosystem figures"; everything else is live portal data. Every block links to the page behind it. Server component.
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getContent } from "@/lib/content";
 import { eligibleHolders } from "@/lib/idcard";
-import { SDG_GOALS, SECTORS } from "@/lib/portfolio";
+import { SECTORS } from "@/lib/portfolio";
 import { PIPELINE, STAGES, type Stage } from "@/lib/workflow";
 import CountUp from "@/components/CountUp";
 import StageBadge from "@/components/StageBadge";
@@ -91,10 +91,6 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
   const trendAll = years.reduce((n, y) => n + (byYear.get(y)?.all ?? 0), 0);
   const trendMature = years.reduce((n, y) => n + (byYear.get(y)?.mature ?? 0), 0);
 
-  // SDG focus from the directory
-  const perGoal = new Map<number, number>();
-  for (const p of portfolio) for (const g of p.sdgs) perGoal.set(g, (perGoal.get(g) ?? 0) + 1);
-  const goals = Array.from(perGoal.entries()).sort((a, b) => b[1] - a[1]);
 
   const stagesTotal = e.stages.reduce((n, s) => n + s.count, 0);
   const STAGE_SHADES = ["#C8E2A6", "#8CC63F", "#4E8A1F", "#1C3510"]; // Idea → Scale, light to dark
@@ -181,24 +177,6 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
                 slices={e.stages.map((s, i) => ({ label: s.label, value: s.count, color: STAGE_SHADES[i % STAGE_SHADES.length], href: dir({ stage: s.label }) }))} />
             </Panel>
           </div>
-
-          <Panel title="Startups by sector" d={280} sub={e.period} action={<Link href="/startups" className={pill}>Directory</Link>}>
-            <div className="grid md:grid-cols-[minmax(0,1fr)_200px] gap-6 items-end">
-              <Bars bars={e.sectors.map((s) => ({ label: s.label, short: SHORT[s.label] ?? s.label.slice(0, 6), value: s.count, href: known.has(s.label) ? dir({ industry: s.label }) : "/startups" }))} />
-              <div className="space-y-5">
-                <Link href={FIGURES} className="block group">
-                  <span className="block text-xs text-muted">Total reported turnover</span>
-                  <span className="block font-display text-2xl font-bold text-navy group-hover:text-brand"><CountUp value={e.totalTurnover} /></span>
-                  <span className="inline-flex items-center gap-1 text-xs text-brand font-semibold mt-1"><span className="w-5 h-5 rounded-full bg-leaf-50 flex items-center justify-center"><Ico n="up" className="w-3 h-3" /></span> {fmt(e.turnoverBands.reduce((n, b) => n + b.count, 0))} reporting</span>
-                </Link>
-                <Link href={FIGURES} className="block group">
-                  <span className="block text-xs text-muted">Jobs created (direct + indirect)</span>
-                  <span className="block font-display text-2xl font-bold text-navy group-hover:text-brand"><CountUp value={e.directJobs} /> <span className="text-muted text-base font-body">+ {e.indirectJobs}</span></span>
-                  <span className="inline-flex items-center gap-1 text-xs text-saffron-600 font-semibold mt-1"><span className="w-5 h-5 rounded-full bg-saffron-50 flex items-center justify-center"><Ico n="up" className="w-3 h-3" /></span> by incubatees</span>
-                </Link>
-              </div>
-            </div>
-          </Panel>
         </div>
 
         {/* ─── Side column ─── */}
@@ -242,36 +220,28 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
             </ul>
             <Link href="/network" className="mt-3 block text-center py-2.5 rounded-xl bg-leaf-50 text-brand text-sm font-semibold hover:bg-brand hover:text-white transition-colors">View more</Link>
           </Panel>
-
-          <Panel title="SDG focus" d={260} sub="Startups mapped to each UN goal" action={<Link href="/startups" className={pill}>Directory</Link>}>
-            <ul className="space-y-4">
-              {goals.slice(0, 3).map(([g, n], i) => (
-                <li key={g}>
-                  <Link href={dir({ sdg: g })} className="dash-row block group">
-                    <span className="block h-2 rounded-full bg-bg overflow-hidden">
-                      <span className="dash-bar block h-full rounded-full" style={{ width: `${(n / Math.max(1, goals[0][1])) * 100}%`, background: ["#3F7A16", "#E8731A", "#8CC63F"][i], ...delay(350 + i * 90) }} />
-                    </span>
-                    <span className="flex justify-between mt-1.5 text-xs">
-                      <span className="font-semibold text-navy group-hover:text-brand">SDG {g} · {SDG_GOALS[g]}</span>
-                      <span className="text-muted whitespace-nowrap ml-2">{n} startups</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {goals.length > 3 && (
-              <>
-                <p className="mt-5 text-sm text-muted">More goals</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {goals.slice(3).map(([g, n]) => (
-                    <Link key={g} href={dir({ sdg: g })} title={`${SDG_GOALS[g]}: ${n} startups`}
-                      className="px-3 py-1.5 rounded-lg bg-saffron-50 text-saffron-600 text-xs font-semibold hover:bg-saffron-500 hover:text-white transition-colors">#SDG{g}</Link>
-                  ))}
-                </div>
-              </>
-            )}
-          </Panel>
         </div>
+      </div>
+
+      {/* ─── Startups by sector (full width) ─── */}
+      <div className="mt-6">
+          <Panel title="Startups by sector" d={280} sub={e.period} action={<Link href="/startups" className={pill}>Directory</Link>}>
+            <div className="grid md:grid-cols-[minmax(0,1fr)_200px] gap-6 items-end">
+              <Bars bars={e.sectors.map((s) => ({ label: s.label, short: SHORT[s.label] ?? s.label.slice(0, 6), value: s.count, href: known.has(s.label) ? dir({ industry: s.label }) : "/startups" }))} />
+              <div className="space-y-5">
+                <Link href={FIGURES} className="block group">
+                  <span className="block text-xs text-muted">Total reported turnover</span>
+                  <span className="block font-display text-2xl font-bold text-navy group-hover:text-brand"><CountUp value={e.totalTurnover} /></span>
+                  <span className="inline-flex items-center gap-1 text-xs text-brand font-semibold mt-1"><span className="w-5 h-5 rounded-full bg-leaf-50 flex items-center justify-center"><Ico n="up" className="w-3 h-3" /></span> {fmt(e.turnoverBands.reduce((n, b) => n + b.count, 0))} reporting</span>
+                </Link>
+                <Link href={FIGURES} className="block group">
+                  <span className="block text-xs text-muted">Jobs created (direct + indirect)</span>
+                  <span className="block font-display text-2xl font-bold text-navy group-hover:text-brand"><CountUp value={e.directJobs} /> <span className="text-muted text-base font-body">+ {e.indirectJobs}</span></span>
+                  <span className="inline-flex items-center gap-1 text-xs text-saffron-600 font-semibold mt-1"><span className="w-5 h-5 rounded-full bg-saffron-50 flex items-center justify-center"><Ico n="up" className="w-3 h-3" /></span> by incubatees</span>
+                </Link>
+              </div>
+            </div>
+          </Panel>
       </div>
 
       {/* ─── Startups by UN SDG goal (full width) ─── */}

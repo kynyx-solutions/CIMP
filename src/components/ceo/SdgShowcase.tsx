@@ -46,7 +46,7 @@ export default function SdgShowcase({ startups }: { startups: SdgStartup[] }) {
           <h2 id="sdg-showcase-title" className="font-display text-xl font-bold text-navy">Startups by UN SDG goal</h2>
           <p className="text-xs text-muted mt-1">{startups.length} startups in the directory · {mapped} of 12 goals have startups · choose a goal to see its startups</p>
         </div>
-        <Link href={`/startups?sdg=${goal}`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bg text-xs font-semibold text-navy hover:bg-leaf-50 hover:text-brand transition-colors">Open SDG {goal} in the directory →</Link>
+        <Link href={`/startups?sdg=${goal}`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bg text-xs font-semibold text-navy hover:bg-leaf-50 hover:text-brand transition-colors">Open {g.name} in the directory →</Link>
       </div>
 
       {/* Goal tiles */}
@@ -57,25 +57,25 @@ export default function SdgShowcase({ startups }: { startups: SdgStartup[] }) {
           return (
             <button key={x.n} type="button" role="tab" aria-selected={active} aria-controls="sdg-showcase-list"
               onClick={() => { setGoal(x.n); setShowAll(false); }}
-              title={`SDG ${x.n}: ${FULL[x.n]} — ${n} startup${n === 1 ? "" : "s"}`}
+              title={`${FULL[x.n]} — ${n} startup${n === 1 ? "" : "s"}`}
               className={`group relative text-left rounded-lg p-2.5 sm:p-3 min-h-[96px] sm:min-h-[104px] flex flex-col transition-all duration-200 ${active ? "ring-4 ring-offset-2 scale-[1.03] shadow-card-lg" : "hover:-translate-y-1 hover:shadow-card-md"} ${n === 0 ? "opacity-55" : ""}`}
               style={{ background: x.color, color: x.dark ? "#1C3510" : "#fff", "--tw-ring-color": `${x.color}55`, "--d": `${350 + i * 40}ms` } as React.CSSProperties}>
-              <span className="flex items-start justify-between">
-                <span className="font-display text-2xl font-bold leading-none">{x.n}</span>
-                <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums ${x.dark ? "bg-navy/10" : "bg-white/20"}`}>{n}</span>
+              <span className="text-[11px] sm:text-xs font-bold normal-case sm:uppercase leading-tight sm:tracking-wide">{x.name}</span>
+              <span className="mt-auto pt-2 flex items-baseline gap-1">
+                <span className="font-display text-2xl font-bold leading-none tabular-nums">{n}</span>
+                <span className="text-[10px] sm:text-[11px] font-semibold opacity-90">startup{n === 1 ? "" : "s"}</span>
               </span>
-              <span className="mt-auto pt-2 text-[10px] sm:text-xs font-bold normal-case sm:uppercase leading-tight sm:tracking-wide">{x.name}</span>
             </button>
           );
         })}
       </div>
 
       {/* Startups for the chosen goal */}
-      <div id="sdg-showcase-list" role="tabpanel" aria-label={`SDG ${goal} startups`} className="mt-6">
+      <div id="sdg-showcase-list" role="tabpanel" aria-label={`${FULL[goal]} startups`} className="mt-6">
         <div className="flex items-center gap-3 mb-3">
-          <span className="w-9 h-9 rounded-md flex items-center justify-center font-display font-bold" style={{ background: g.color, color: g.dark ? "#1C3510" : "#fff" }} aria-hidden="true">{g.n}</span>
+          <span className="w-2 self-stretch rounded-full" style={{ background: g.color }} aria-hidden="true" />
           <div>
-            <p className="text-sm font-bold text-navy">SDG {g.n} · {FULL[g.n]}</p>
+            <p className="text-sm font-bold text-navy">{FULL[g.n]}</p>
             <p className="text-xs text-muted">{list.length ? `${list.length} startup${list.length === 1 ? "" : "s"} contribute to this goal` : "No startup mapped to this goal yet"}</p>
           </div>
         </div>
@@ -90,7 +90,7 @@ export default function SdgShowcase({ startups }: { startups: SdgStartup[] }) {
                       <span className="text-[10px] font-mono text-brand bg-leaf-50 border border-leaf-100 px-1.5 py-0.5 rounded-full">{s.sector}</span>
                       <span className="text-[10px] font-mono text-secondary bg-bg border border-border px-1.5 py-0.5 rounded-full">{s.stage}</span>
                       {s.sdgs.filter((x) => x !== goal).map((x) => (
-                        <span key={x} className="text-[10px] font-mono text-navy bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-full" title={FULL[x] ?? `SDG ${x}`}>SDG {x}</span>
+                        <span key={x} className="text-[10px] font-mono text-navy bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-full" title={FULL[x] ?? "UN SDG"}>{GOALS.find((y) => y.n === x)?.name ?? FULL[x] ?? "Other goal"}</span>
                       ))}
                     </span>
                     <span className="mt-2 text-xs text-secondary leading-relaxed line-clamp-2">{s.brief}</span>
@@ -106,7 +106,7 @@ export default function SdgShowcase({ startups }: { startups: SdgStartup[] }) {
           </>
         ) : (
           <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted">
-            When an incubated startup is mapped to SDG {g.n}, it will appear here.
+            When an incubated startup is mapped to {FULL[g.n]}, it will appear here.
           </p>
         )}
       </div>

@@ -95,22 +95,24 @@ function Avatar({ name, image, className = "w-9 h-9" }: { name: string; image?: 
   );
 }
 
-function SideNav({ links, pathname, onNavigate }: { links: NavLink[]; pathname: string; onNavigate?: () => void }) {
+function SideNav({ links, pathname, onNavigate, compact = false }: { links: NavLink[]; pathname: string; onNavigate?: () => void; compact?: boolean }) {
   const isActive = (href: string) => pathname === href || (href !== "/dashboard" && pathname.startsWith(href + "/"));
   const section = (title: string, items: NavLink[]) => items.length > 0 && (
     <div className="mt-6 first:mt-0">
-      <p className="px-4 mb-2 text-[11px] font-mono font-semibold uppercase tracking-wider text-faint">{title}</p>
+      {compact
+        ? <p className="mx-auto mb-2 w-8 border-t border-border" aria-hidden="true" />
+        : <p className="px-4 mb-2 text-[11px] font-mono font-semibold uppercase tracking-wider text-faint whitespace-nowrap">{title}</p>}
       <ul className="space-y-1">
         {items.map((l) => {
           const active = isActive(l.href);
           return (
             <li key={l.href + l.label}>
-              <Link href={l.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-                className={`group flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-body transition-all duration-200 ${
-                  active ? "bg-leaf-50 text-brand font-semibold shadow-[0_6px_16px_-8px_rgba(63,122,22,0.45)]" : "text-secondary hover:bg-bg hover:text-navy hover:translate-x-0.5"}`}>
+              <Link href={l.href} onClick={onNavigate} aria-current={active ? "page" : undefined} title={compact ? l.label : undefined}
+                className={`group flex items-center gap-3 py-2.5 rounded-xl text-sm font-body transition-all duration-200 ${compact ? "justify-center px-0 w-12 mx-auto" : "px-4"} ${
+                  active ? "bg-leaf-50 text-brand font-semibold shadow-[0_6px_16px_-8px_rgba(63,122,22,0.45)]" : `text-secondary hover:bg-bg hover:text-navy ${compact ? "" : "hover:translate-x-0.5"}`}`}>
                 <Icon name={l.icon} className={`w-5 h-5 flex-shrink-0 transition-colors ${active ? "text-brand" : "text-muted group-hover:text-brand"}`} />
-                <span className="truncate">{l.label}</span>
-                {active && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-brand" aria-hidden="true" />}
+                <span className={compact ? "sr-only" : "truncate whitespace-nowrap"}>{l.label}</span>
+                {active && !compact && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-brand" aria-hidden="true" />}
               </Link>
             </li>
           );
@@ -119,19 +121,19 @@ function SideNav({ links, pathname, onNavigate }: { links: NavLink[]; pathname: 
     </div>
   );
   return (
-    <nav aria-label="Portal" className="flex-1 overflow-y-auto px-3 py-4">
+    <nav aria-label="Portal" className={`flex-1 overflow-y-auto overflow-x-hidden py-4 ${compact ? "px-2" : "px-3"}`}>
       {section("Overview", links.filter((l) => l.group === "main"))}
       {section("Workspace", links.filter((l) => l.group === "work"))}
     </nav>
   );
 }
 
-function Brand() {
+function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/dashboard" className="flex items-center gap-3 px-6 h-20 flex-shrink-0">
+    <Link href="/dashboard" aria-label="CIMP-BIIF dashboard" className={`flex items-center gap-3 h-20 flex-shrink-0 ${compact ? "justify-center px-2" : "px-6"}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/cimp-biif-logo.jpg" alt="" className="h-11 w-auto rounded-md" />
-      <span>
+      <span className={compact ? "sr-only" : "whitespace-nowrap"}>
         <span className="block font-display text-lg font-bold text-navy leading-tight">CIMP-BIIF</span>
         <span className="block text-[11px] font-body text-muted leading-tight">Incubation portal</span>
       </span>
@@ -140,7 +142,16 @@ function Brand() {
 }
 
 // Link to the public website: a card where the screen is tall enough, a single row otherwise
-function SiteCard() {
+function SiteCard({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    return (
+      <div className="flex-shrink-0 border-t border-border py-3">
+        <Link href="/" title="Public website" className="group flex items-center justify-center w-12 mx-auto py-2.5 rounded-xl text-muted hover:bg-bg hover:text-brand">
+          <Icon name="globe" className="w-5 h-5" /><span className="sr-only">Public website</span>
+        </Link>
+      </div>
+    );
+  }
   return (
     <div className="flex-shrink-0 border-t border-border">
       <div className="hidden [@media(min-height:940px)]:block m-4 rounded-2xl p-4 text-white bg-gradient-to-br from-leaf-600 to-navy relative overflow-hidden">
@@ -167,6 +178,12 @@ export default function Navbar({ user }: NavbarProps) {
   const [showNotifs, setShowNotifs] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  // Wide screens: icons only by default; the menu button expands the sidebar (remembered per browser)
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => { try { setExpanded(localStorage.getItem("cimp.sidebar") === "open"); } catch {} }, []);
+  function toggleSidebar() {
+    setExpanded((e) => { try { localStorage.setItem("cimp.sidebar", e ? "closed" : "open"); } catch {} return !e; });
+  }
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -232,10 +249,11 @@ export default function Navbar({ user }: NavbarProps) {
   return (
     <>
       {/* Sidebar (wide screens) */}
-      <aside id="app-sidebar" className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-64 flex-col bg-white border-r border-border">
-        <Brand />
-        <SideNav links={links} pathname={pathname} />
-        <SiteCard />
+      <aside id="app-sidebar" data-expanded={expanded ? "true" : "false"}
+        className={`hidden lg:flex fixed inset-y-0 left-0 z-40 flex-col bg-white border-r border-border overflow-hidden transition-[width] duration-300 ease-out ${expanded ? "w-64" : "w-[76px]"}`}>
+        <Brand compact={!expanded} />
+        <SideNav links={links} pathname={pathname} compact={!expanded} />
+        <SiteCard compact={!expanded} />
       </aside>
 
       {/* Drawer (phones and tablets) */}
@@ -258,6 +276,9 @@ export default function Navbar({ user }: NavbarProps) {
         <div className="h-full px-4 sm:px-6 flex items-center gap-3">
           <button onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer}
             className="lg:hidden p-2 rounded-lg hover:bg-bg text-secondary"><Icon name="menu" /></button>
+          <button onClick={toggleSidebar} aria-label={expanded ? "Collapse menu" : "Expand menu"} aria-expanded={expanded} aria-controls="app-sidebar"
+            title={expanded ? "Collapse menu" : "Expand menu"}
+            className="hidden lg:inline-flex p-2 rounded-lg hover:bg-bg text-secondary hover:text-brand transition-colors"><Icon name="menu" /></button>
           <Link href="/dashboard" className="lg:hidden font-display font-bold text-navy">CIMP-BIIF</Link>
 
           <form onSubmit={search} role="search" className="hidden md:flex items-center flex-1 max-w-md">
