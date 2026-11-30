@@ -20,7 +20,7 @@ export default function AiSettings() {
     <div className="grid lg:grid-cols-[1fr_360px] gap-6 items-start">
       <section className="bg-white border border-border rounded-2xl shadow-card p-6">
         <div className={`text-sm font-body px-4 py-3 rounded-xl border ${d.available ? "bg-leaf-50 border-leaf-200 text-leaf-800" : "bg-amber-50 border-amber-200 text-amber-800"}`}>
-          {d.available ? "On. Reviewers and writers can use the AI assistant." : d.reason}
+          {d.available ? "On. Office users get briefings and drafts; everyone can ask the AI assistant in the chat." : d.reason}
         </div>
         {msg && <p role="status" className={`mt-3 text-sm font-body px-4 py-2.5 rounded-xl border ${msg.ok ? "bg-leaf-50 border-leaf-200 text-leaf-800" : "bg-red-50 border-red-200 text-red-700"}`}>{msg.text}</p>}
         <dl className="mt-4 grid grid-cols-[160px_1fr] gap-y-2 text-sm font-body">

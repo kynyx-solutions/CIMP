@@ -9,7 +9,7 @@ export const AI_MODEL = "claude-opus-5-5";
 const PRICE_IN = 4 / 1_000_000, PRICE_OUT = 20 / 1_000_000; // USD per token, claude-opus-5-5
 export const AI_LIMIT_PER_HOUR = 30;
 
-export type AiFeature = "application_review" | "qpr_insight" | "draft";
+export type AiFeature = "application_review" | "qpr_insight" | "draft" | "chat";
 
 /** A credential the SDK can use is present in the server's environment. */
 export const aiConfigured = () => !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
@@ -39,11 +39,12 @@ export async function aiUnavailable(userId: string): Promise<string | null> {
 export function redact(s: string) {
   return s
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email removed]")
-    .replace(/(\+?\d[\d\s-]{8,}\d)/g, "[phone removed]");
+    // Phone numbers (10+ digits, optional country code and separators); dates like 2026-11-23 stay
+    .replace(/(?<![\d-])(?:\+\d{1,3}[\s-]?)?\d(?:[\s-]?\d){9,13}(?![\d-])/g, (m) => (/^\d{4}-\d{2}-\d{2}/.test(m) ? m : "[phone removed]"));
 }
 
 let client: Anthropic | null = null;
-const anthropic = () => (client ??= new Anthropic());
+export const anthropic = () => (client ??= new Anthropic());
 
 /**
  * One model call that must return JSON matching `validate`. The reply is parsed and checked
@@ -92,7 +93,7 @@ export async function runJson<T>(opts: {
   }
 }
 
-async function record(opts: { feature: AiFeature; user: { userId: string; name: string }; entityId?: string | null }, inputTokens: number, outputTokens: number, status: string, error?: string) {
+export async function record(opts: { feature: AiFeature; user: { userId: string; name: string }; entityId?: string | null }, inputTokens: number, outputTokens: number, status: string, error?: string) {
   await prisma.aiRun.create({ data: { userId: opts.user.userId, userName: opts.user.name, feature: opts.feature, entityId: opts.entityId ?? null, model: AI_MODEL, inputTokens, outputTokens, status, error: error ?? null } }).catch(() => {});
 }
 

@@ -36,6 +36,13 @@ describe("AI privacy (AI-2)", () => {
     expect(out).not.toMatch(/98765|9876543210|greengrid\.in/);
     expect(out).toContain("[email removed]");
     expect(out).toContain("[phone removed]");
+    expect(out).toContain("Revenue 1200000");
+  });
+  it("keeps dates and ordinary figures", () => {
+    const out = redact('{"submitted":"2026-11-23","at":"2026-11-23T10:15:00.000Z","incubated":334,"turnover":"₹40.28 Cr"}');
+    expect(out).toContain("2026-11-23");
+    expect(out).toContain("2026-11-23T10:15:00.000Z");
+    expect(out).not.toContain("[phone removed]");
   });
 });
 

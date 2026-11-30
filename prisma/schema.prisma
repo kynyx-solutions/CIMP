@@ -666,7 +666,7 @@ model AiRun {
   id           String   @id @default(cuid())
   userId       String
   userName     String
-  feature      String // application_review | qpr_insight | draft
+  feature      String // application_review | qpr_insight | draft | chat
   entityId     String?
   model        String
   inputTokens  Int      @default(0)

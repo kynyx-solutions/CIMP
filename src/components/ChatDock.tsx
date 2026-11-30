@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ROLE_LABELS } from "@/lib/workflow";
 import { markTeamSeen, threadsUrl } from "@/lib/chat-client";
+import AiChat from "@/components/AiChat";
 
 type Thread = { type: string; id: string; title: string; subtitle: string; group: string; unread: number; lastAt: string | null; lastText: string | null };
 type Msg = { _id: string; senderName: string; senderRole: string; content: string; createdAt: string; mine: boolean };
@@ -33,7 +34,10 @@ const P = {
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 5 5",
 };
 
-export default function ChatDock() {
+// The AI assistant appears as a pinned conversation at the top of the list
+const AI_THREAD: Thread = { type: "ai", id: "ai", title: "AI assistant", subtitle: "Ask about the portal and your work", group: "", unread: 0, lastAt: null, lastText: null };
+
+export default function ChatDock({ role }: { role: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [threads, setThreads] = useState<Thread[] | null>(null);
@@ -75,7 +79,7 @@ export default function ChatDock() {
 
   // An open conversation refreshes every few seconds
   useEffect(() => {
-    if (!open || !active) return;
+    if (!open || !active || active.type === "ai") return;
     loadMessages(active).then(loadThreads);
     const t = setInterval(() => { if (document.visibilityState === "visible") loadMessages(active, true); }, THREAD_POLL_MS);
     return () => clearInterval(t);
@@ -140,7 +144,7 @@ export default function ChatDock() {
             ) : (
               <span className="flex-1 font-display font-bold">Chat {unread > 0 && <span className="ml-1 px-2 py-0.5 rounded-full bg-white/20 text-xs tabular-nums">{unread} new</span>}</span>
             )}
-            <Link href={active ? `/messages?type=${active.type}&id=${active.id}` : "/messages"} onClick={() => setOpen(false)} title="Open in Messages" aria-label="Open in Messages" className="p-1.5 rounded-lg hover:bg-white/15"><Svg d={P.expand} className="w-4 h-4" /></Link>
+            {active?.type !== "ai" && <Link href={active ? `/messages?type=${active.type}&id=${active.id}` : "/messages"} onClick={() => setOpen(false)} title="Open in Messages" aria-label="Open in Messages" className="p-1.5 rounded-lg hover:bg-white/15"><Svg d={P.expand} className="w-4 h-4" /></Link>}
             <button onClick={() => setOpen(false)} aria-label="Close chat" className="p-1.5 -mr-1.5 rounded-lg hover:bg-white/15"><Svg d={P.close} /></button>
           </header>
 
@@ -155,6 +159,14 @@ export default function ChatDock() {
                 </label>
               </div>
               <div className="flex-1 overflow-y-auto">
+                <button onClick={() => setActive(AI_THREAD)} className="group w-[calc(100%-1.5rem)] mx-3 mt-3 flex items-center gap-3 px-3 py-3 rounded-xl text-left bg-gradient-to-r from-leaf-50 to-saffron-50 border border-leaf-100 hover:border-brand transition-colors">
+                  <span className="ai-orb w-10 h-10 rounded-xl bg-gradient-to-br from-brand-2 to-leaf-700 text-white flex items-center justify-center text-lg flex-shrink-0" aria-hidden="true">✦</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold text-navy">AI assistant</span>
+                    <span className="block text-xs text-muted truncate">Ask or talk: status, tasks, startups, how-to</span>
+                  </span>
+                  <span className="text-brand opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" aria-hidden="true">›</span>
+                </button>
                 {threads === null ? (
                   <p className="p-6 text-center text-sm text-muted">Loading…</p>
                 ) : shown.length === 0 ? (
@@ -185,6 +197,8 @@ export default function ChatDock() {
                 ))}
               </div>
             </>
+          ) : active.type === "ai" ? (
+            <AiChat role={role} />
           ) : (
             <>
               <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2 bg-[#F7F8F5]">

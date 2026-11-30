@@ -353,7 +353,7 @@ export default function Navbar({ user }: NavbarProps) {
       </header>
 
       {/* Chat on every signed-in page */}
-      <ChatDock />
+      <ChatDock role={user.role} />
     </>
   );
 }

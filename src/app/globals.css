@@ -221,3 +221,9 @@ body {
 .chat-msg { animation: fadeUp .25s ease both; }
 @keyframes chatIn { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .chat-in, .chat-msg { animation: none; } }
+/* AI assistant: a gently floating badge and typing dots */
+.ai-orb { animation: aiFloat 3.2s ease-in-out infinite; }
+.ai-dot { animation: aiDot 1s ease-in-out infinite; }
+@keyframes aiFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes aiDot { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .ai-orb, .ai-dot { animation: none; } }

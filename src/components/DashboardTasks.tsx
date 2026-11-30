@@ -16,7 +16,7 @@ export type Card = { title: string; value: string | number; note?: string; href:
 
 const when = (d: Date) => d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-async function founderCards(user: User): Promise<{ cards: Card[]; sessions: { id: string; at: Date; mode: string; mentor: string; connectionId: string }[] }> {
+export async function founderCards(user: User): Promise<{ cards: Card[]; sessions: { id: string; at: Date; mode: string; mentor: string; connectionId: string }[] }> {
   const app = await prisma.application.findFirst({ where: { userId: user.userId, status: "approved" }, select: { id: true } });
   if (!app) return { cards: [], sessions: [] };
   const [reports, conns, pitches] = await Promise.all([
