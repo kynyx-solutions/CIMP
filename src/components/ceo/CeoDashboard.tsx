@@ -1,7 +1,7 @@
-// CEO dashboard. Layout: a main column (figures, incubation trend, stages, sectors, ID cards,
-// directory) and a side column (review pipeline, mentors, SDG focus), then recent applications
-// and the to-do list. Reported totals come from Website content → "Startup ecosystem figures";
-// everything else is live portal data. Every block links to the page behind it. Server component.
+// CEO dashboard. Layout: a main column (figures, incubation trend, stages, sectors) and a side
+// column (review pipeline, mentors, SDG focus); then, full width, startups by UN SDG goal, ID cards
+// and the directory, recent applications and the to-do list. Reported totals come from Website
+// content → "Startup ecosystem figures"; everything else is live portal data. Every block links to the page behind it. Server component.
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getContent } from "@/lib/content";
@@ -13,6 +13,7 @@ import StageBadge from "@/components/StageBadge";
 import TaskMenu from "@/components/TaskMenu";
 import type { Card as TaskCard } from "@/components/DashboardTasks";
 import { Bars, Carousel, Donut, LineChart, Ring } from "@/components/ceo/Charts";
+import SdgShowcase from "@/components/ceo/SdgShowcase";
 
 const FIGURES = "/admin?tab=content";
 const dir = (q: Record<string, string | number>) => `/startups?${new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)]))}`;
@@ -61,7 +62,7 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
 }) {
   const [{ ecosystem: e }, portfolio, apps, mentors, mentorCount, holders, cards] = await Promise.all([
     getContent(),
-    prisma.portfolioStartup.findMany({ where: { isPublic: true }, select: { imsId: true, stage: true, sdgs: true } }),
+    prisma.portfolioStartup.findMany({ where: { isPublic: true }, select: { id: true, imsId: true, name: true, brief: true, sector: true, stage: true, sdgs: true }, orderBy: { name: "asc" } }),
     prisma.application.findMany({
       orderBy: { createdAt: "desc" }, take: 10,
       select: { id: true, startupName: true, applicantName: true, industry: true, idea: true, stage: true, isFastTracked: true, createdAt: true, isPublic: true, status: true },
@@ -198,26 +199,6 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
               </div>
             </div>
           </Panel>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <section className="dash-rise bg-white rounded-lg shadow-card p-5 sm:p-6 flex items-center gap-5" style={delay(340)}>
-              <Ring value={cards} total={Math.max(cards, holders.length)} />
-              <div>
-                <h2 className="font-display text-lg font-bold text-navy">Member ID cards</h2>
-                <p className="text-xs text-muted font-body mt-1 leading-relaxed">{fmt(cards)} valid cards for {fmt(holders.length)} eligible incubatees and mentors. Cards renew automatically before they expire.</p>
-                <Link href="/admin?tab=idcards" className="mt-3 inline-flex px-4 py-2 rounded-lg bg-saffron-500 text-white text-xs font-semibold hover:bg-saffron-600 transition-colors">Manage cards</Link>
-              </div>
-            </section>
-            <section className="dash-rise relative overflow-hidden bg-white rounded-lg shadow-card p-5 sm:p-6" style={delay(400)}>
-              <span aria-hidden="true" className="absolute -right-4 -bottom-6 text-leaf-50 opacity-70"><Ico n="grid" className="w-28 h-28" /></span>
-              <div className="relative flex items-start justify-between gap-3">
-                <p className="font-display text-3xl font-bold text-navy"><CountUp value={portfolio.length + publishedApps} /></p>
-                <Link href="/startups" className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-brand text-white text-xs font-semibold hover:opacity-90"><Ico n="plus" className="w-4 h-4" /> Open directory</Link>
-              </div>
-              <h2 className="relative font-display text-lg font-bold text-navy mt-2">Startups in the public directory</h2>
-              <p className="relative text-xs text-muted font-body mt-1 leading-relaxed pr-16">Incubated startups from the incubation records and approved portal applicants, searchable by sector, stage and UN SDG.</p>
-            </section>
-          </div>
         </div>
 
         {/* ─── Side column ─── */}
@@ -292,6 +273,31 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
           </Panel>
         </div>
       </div>
+
+      {/* ─── Startups by UN SDG goal (full width) ─── */}
+      <div className="mt-6">
+        <SdgShowcase startups={portfolio.map(({ imsId: _ims, ...p }) => ({ ...p, brief: p.brief.slice(0, 180) }))} />
+      </div>
+
+      <div className="mt-6 grid md:grid-cols-2 gap-6">
+            <section className="dash-rise bg-white rounded-lg shadow-card p-5 sm:p-6 flex items-center gap-5" style={delay(340)}>
+              <Ring value={cards} total={Math.max(cards, holders.length)} />
+              <div>
+                <h2 className="font-display text-lg font-bold text-navy">Member ID cards</h2>
+                <p className="text-xs text-muted font-body mt-1 leading-relaxed">{fmt(cards)} valid cards for {fmt(holders.length)} eligible incubatees and mentors. Cards renew automatically before they expire.</p>
+                <Link href="/admin?tab=idcards" className="mt-3 inline-flex px-4 py-2 rounded-lg bg-saffron-500 text-white text-xs font-semibold hover:bg-saffron-600 transition-colors">Manage cards</Link>
+              </div>
+            </section>
+            <section className="dash-rise relative overflow-hidden bg-white rounded-lg shadow-card p-5 sm:p-6" style={delay(400)}>
+              <span aria-hidden="true" className="absolute -right-4 -bottom-6 text-leaf-50 opacity-70"><Ico n="grid" className="w-28 h-28" /></span>
+              <div className="relative flex items-start justify-between gap-3">
+                <p className="font-display text-3xl font-bold text-navy"><CountUp value={portfolio.length + publishedApps} /></p>
+                <Link href="/startups" className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-brand text-white text-xs font-semibold hover:opacity-90"><Ico n="plus" className="w-4 h-4" /> Open directory</Link>
+              </div>
+              <h2 className="relative font-display text-lg font-bold text-navy mt-2">Startups in the public directory</h2>
+              <p className="relative text-xs text-muted font-body mt-1 leading-relaxed pr-16">Incubated startups from the incubation records and approved portal applicants, searchable by sector, stage and UN SDG.</p>
+            </section>
+          </div>
 
       {/* ─── Recent applications ─── */}
       <section className="mt-8">
