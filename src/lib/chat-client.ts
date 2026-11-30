@@ -12,3 +12,9 @@ export function markTeamSeen() {
 
 /** Thread list URL, with the team channel's last-read time so its unread count is right. */
 export const threadsUrl = () => `/api/chat/threads?teamSince=${encodeURIComponent(teamSeen())}`;
+
+/** Tell the top bar how many messages are unread (the chat dock and the Messages page both load threads). */
+export const UNREAD_EVENT = "cimp:unread-messages";
+export function announceUnread(threads: { unread: number }[]) {
+  window.dispatchEvent(new CustomEvent(UNREAD_EVENT, { detail: threads.reduce((n, t) => n + t.unread, 0) }));
+}

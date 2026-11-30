@@ -7,6 +7,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { APPLICANT_MESSENGERS, APPLICANT_VIEWERS, OFFICE_ROLES, ROLE_LABELS } from "@/lib/workflow";
 import ChatDock from "@/components/ChatDock";
+import { UNREAD_EVENT } from "@/lib/chat-client";
 
 // 24×24 outline icons (stroke paths)
 const ICONS: Record<string, string> = {
@@ -80,6 +81,19 @@ const LINKS: NavLink[] = [
   { href: "/admin", label: "Admin", icon: "gear", roles: ["ceo", "admin_it"], group: "work" },
   { href: "/startups", label: "Startup directory", icon: "grid", roles: ALL, group: "work" },
 ];
+
+/** Small count badge on a top-bar icon: "1"…"99+", with a soft pulse while there is something new. */
+function CountBadge({ n }: { n: number }) {
+  if (n <= 0) return null;
+  return (
+    <span className="absolute -top-0.5 -right-0.5 flex" aria-hidden="true">
+      <span className="absolute inset-0 rounded-full bg-saffron-500 opacity-50 hero-ping" />
+      <span className="relative min-w-[18px] h-[18px] px-1 rounded-full bg-saffron-500 border-2 border-white text-white text-[10px] font-bold leading-none flex items-center justify-center tabular-nums">
+        {n > 99 ? "99+" : n}
+      </span>
+    </span>
+  );
+}
 
 function Avatar({ name, image, className = "w-9 h-9" }: { name: string; image?: string; className?: string }) {
   if (image) {
@@ -174,6 +188,13 @@ export default function Navbar({ user }: NavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [notifCount, setNotifCount] = useState(0);
+  // Unread messages, reported by the chat dock or the Messages page whenever they load conversations
+  const [msgCount, setMsgCount] = useState(0);
+  useEffect(() => {
+    const onUnread = (e: Event) => setMsgCount(Number((e as CustomEvent).detail) || 0);
+    window.addEventListener(UNREAD_EVENT, onUnread);
+    return () => window.removeEventListener(UNREAD_EVENT, onUnread);
+  }, []);
   const [notifs, setNotifs] = useState<any[]>([]);
   const [showNotifs, setShowNotifs] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
@@ -304,8 +325,10 @@ export default function Navbar({ user }: NavbarProps) {
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             {links.some((l) => l.href === "/messages") && (
-              <Link href="/messages" aria-label="Messages" className={`p-2.5 rounded-xl transition-colors ${pathname === "/messages" ? "bg-leaf-50 text-brand" : "text-secondary hover:bg-bg hover:text-brand"}`}>
+              <Link href="/messages" aria-label={`Messages${msgCount ? ` (${msgCount} unread)` : ""}`} title={msgCount ? `${msgCount} unread message${msgCount === 1 ? "" : "s"}` : "Messages"}
+                className={`relative p-2.5 rounded-xl transition-colors ${pathname === "/messages" ? "bg-leaf-50 text-brand" : "text-secondary hover:bg-bg hover:text-brand"}`}>
                 <Icon name="chat" />
+                <CountBadge n={msgCount} />
               </Link>
             )}
 
@@ -317,12 +340,7 @@ export default function Navbar({ user }: NavbarProps) {
                 className="relative p-2.5 rounded-xl text-secondary hover:bg-bg hover:text-brand transition-colors"
               >
                 <Icon name="bell" />
-                {notifCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
-                    <span className="absolute inline-flex h-full w-full rounded-full bg-saffron-500 opacity-60 hero-ping" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-saffron-500 border-2 border-white" />
-                  </span>
-                )}
+                <CountBadge n={notifCount} />
               </button>
               {showNotifs && (
                 <div className="absolute right-0 top-12 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-card-lg border border-border overflow-hidden animate-fade-in">

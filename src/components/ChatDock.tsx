@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ROLE_LABELS } from "@/lib/workflow";
-import { markTeamSeen, threadsUrl } from "@/lib/chat-client";
+import { announceUnread, markTeamSeen, threadsUrl } from "@/lib/chat-client";
 import AiChat from "@/components/AiChat";
 
 type Thread = { type: string; id: string; title: string; subtitle: string; group: string; unread: number; lastAt: string | null; lastText: string | null };
@@ -55,7 +55,7 @@ export default function ChatDock({ role }: { role: string }) {
   const loadThreads = useCallback(async () => {
     try {
       const res = await fetch(threadsUrl());
-      if (res.ok) setThreads((await res.json()).threads);
+      if (res.ok) { const t = (await res.json()).threads; setThreads(t); announceUnread(t); }
     } catch {}
   }, []);
 

@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import StageBadge from '@/components/StageBadge';
 import { ROLE_LABELS } from '@/lib/workflow';
-import { markTeamSeen, threadsUrl } from '@/lib/chat-client';
+import { announceUnread, markTeamSeen, threadsUrl } from '@/lib/chat-client';
 
 type Thread = {
   type: 'application' | 'connection' | 'mentor_office' | 'team'; id: string; title: string; subtitle: string; group: string;
@@ -47,7 +47,7 @@ function Inbox() {
 
   const loadThreads = useCallback(async () => {
     const res = await fetch(threadsUrl());
-    if (res.ok) setThreads((await res.json()).threads);
+    if (res.ok) { const t = (await res.json()).threads; setThreads(t); announceUnread(t); }
   }, []);
 
   const loadMessages = useCallback(async (t: { type: string; id: string }, quiet = false) => {
