@@ -180,6 +180,14 @@ export default function Navbar({ user }: NavbarProps) {
   const [drawer, setDrawer] = useState(false);
   // Wide screens: icons only by default; the menu button expands the sidebar (remembered per browser)
   const [expanded, setExpanded] = useState(false);
+  // Pointing at (or tabbing into) the collapsed sidebar opens it over the page until the pointer leaves
+  const [peek, setPeek] = useState(false);
+  const peekTimer = useRef<ReturnType<typeof setTimeout>>();
+  const openPeek = () => { clearTimeout(peekTimer.current); peekTimer.current = setTimeout(() => setPeek(true), 120); };
+  const closePeek = () => { clearTimeout(peekTimer.current); setPeek(false); };
+  useEffect(() => () => clearTimeout(peekTimer.current), []);
+  useEffect(() => { setPeek(false); }, [pathname]);
+  const wide = expanded || peek;
   useEffect(() => { try { setExpanded(localStorage.getItem("cimp.sidebar") === "open"); } catch {} }, []);
   function toggleSidebar() {
     setExpanded((e) => { try { localStorage.setItem("cimp.sidebar", e ? "closed" : "open"); } catch {} return !e; });
@@ -250,10 +258,14 @@ export default function Navbar({ user }: NavbarProps) {
     <>
       {/* Sidebar (wide screens) */}
       <aside id="app-sidebar" data-expanded={expanded ? "true" : "false"}
-        className={`hidden lg:flex fixed inset-y-0 left-0 z-40 flex-col bg-white border-r border-border overflow-hidden transition-[width] duration-300 ease-out ${expanded ? "w-64" : "w-[76px]"}`}>
-        <Brand compact={!expanded} />
-        <SideNav links={links} pathname={pathname} compact={!expanded} />
-        <SiteCard compact={!expanded} />
+        onMouseEnter={expanded ? undefined : openPeek} onMouseLeave={expanded ? undefined : closePeek}
+        onFocus={expanded ? undefined : () => setPeek(true)}
+        onBlur={expanded ? undefined : (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setPeek(false); }}
+        className={`hidden lg:flex fixed inset-y-0 left-0 flex-col bg-white border-r border-border overflow-hidden transition-[width,box-shadow] duration-200 ease-out ${
+          wide ? "w-64" : "w-[76px]"} ${peek && !expanded ? "z-[60] shadow-card-lg" : "z-40"}`}>
+        <Brand compact={!wide} />
+        <SideNav links={links} pathname={pathname} compact={!wide} />
+        <SiteCard compact={!wide} />
       </aside>
 
       {/* Drawer (phones and tablets) */}
