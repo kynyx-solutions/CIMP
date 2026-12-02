@@ -62,10 +62,9 @@ export default async function HomePage() {
             </span>
             Applications open
           </p>
-          <p className="text-secondary font-body text-xs sm:text-sm uppercase tracking-[0.35em] mb-4">
-            Chandragupt Institute of Management Patna
-          </p>
           <h1 className="font-body font-extrabold uppercase tracking-[0.03em] leading-[1.05] text-4xl sm:text-6xl md:text-7xl">
+            <span className="hero-title-gradient">CIMP</span>
+            <br />
             <span className="hero-title-gradient">Business Incubation</span>
             <br />
             <span className="hero-title-gradient">&amp; Innovation Foundation</span>
