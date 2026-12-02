@@ -30,14 +30,16 @@ export const SOCIAL = [
 
 export const ADDRESS = "Mithapur Institutional Area, Mithapur (Near Old Bus Stand, Gate No. 1), Patna – 800001, Bihar";
 
+// Figures from CIMP-BIIF's ecosystem report (May 2024 to the latest reported period); the CEO
+// dashboard's "Startup ecosystem figures" carry the same numbers in more detail.
 export const STATS = {
-  asOf: "31 Mar 2026",
-  source: "CIMP-BIIF records",
+  asOf: "the latest reported period",
+  source: "CIMP-BIIF reports (May 2024 onwards)",
   items: [
-    { value: "120+", label: "Startups supported" },
-    { value: "60+", label: "Mentors & experts" },
-    { value: "₹25 Cr+", label: "Funding facilitated" },
-    { value: "15+", label: "Government & industry partners" },
+    { value: "334", label: "Startups incubated" },
+    { value: "259", label: "Mentors & industry experts" },
+    { value: "868", label: "Direct jobs created" },
+    { value: "₹40.28 Cr", label: "Turnover reported by incubatees" },
   ],
 };
 
