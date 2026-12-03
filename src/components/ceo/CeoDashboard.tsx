@@ -11,7 +11,9 @@ import { PIPELINE, STAGES, type Stage } from "@/lib/workflow";
 import CountUp from "@/components/CountUp";
 import { greeting, todayLabel } from "@/components/DashboardHero";
 import BodhiTree from "@/components/public/BodhiTree";
-import { BentoTile, ColorStat, Confetti } from "@/components/bento/Bento";
+import { BentoTile, ColorStat } from "@/components/bento/Bento";
+import HeroInteractive from "@/components/ceo/HeroInteractive";
+import TrendCombo from "@/components/ceo/TrendCombo";
 import { OpenAiButton } from "@/components/AiDock";
 import AiAskBox from "@/components/AiAskBox";
 import DashboardFx from "@/components/DashboardFx";
@@ -113,50 +115,38 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
     ...(queue.length ? [{ title: "Applications waiting on you", value: queue.length, href: "/approvals?filter=queue", urgent: true }] : []),
     ...todo.filter((t) => Number(t.value) > 0).map((t) => ({ title: t.title, value: t.value, href: t.href, urgent: !!t.urgent })),
   ];
+  const bestYear = years.reduce<number | null>((b, y) => (b === null || (byYear.get(y)?.all ?? 0) > (byYear.get(b)?.all ?? 0) ? y : b), null);
+  const topSector = [...e.sectors].filter((x) => x.label !== "Others").sort((a, b) => b.count - a.count)[0];
+  const insights = [
+    ...(queue.length ? [{ icon: "⏳", text: `${queue.length} application${queue.length > 1 ? "s are" : " is"} waiting for your decision`, href: "/approvals?filter=queue" }] : []),
+    ...(todoCount ? [{ icon: "✅", text: `${todoCount} to-dos across reports, mentors, finance and leave`, href: "#todo" }] : []),
+    ...(trendAll ? [{ icon: "🌱", text: `${Math.round((trendMature * 100) / trendAll)}% of incubated startups have reached MVP or Scale`, href: FIGURES }] : []),
+    ...(bestYear ? [{ icon: "🏆", text: `${bestYear} was the best year: ${byYear.get(bestYear)?.all} startups incubated`, href: "/startups" }] : []),
+    ...(topSector ? [{ icon: "📊", text: `${topSector.label} leads the sectors with ${fmt(topSector.count)} startups`, href: dir({ industry: topSector.label }) }] : []),
+    { icon: "💼", text: `${fig(e.directJobs)} direct and ${fig(e.indirectJobs)} indirect jobs created by incubatees`, href: FIGURES },
+    { icon: "💰", text: `${e.totalTurnover} total turnover reported by incubatees`, href: FIGURES },
+  ];
   const first = user.name.replace(/^Sample \w+:\s*/, "").split(/\s+/)[0];
 
   return (
     <DashboardFx className="relative px-4 sm:px-8 py-8 max-w-[1600px]">
       <div className="grid grid-cols-1 md:grid-cols-6 xl:grid-cols-12 gap-5">
         {/* ─── Hero ─── */}
-        <BentoTile tilt={false} className="md:col-span-6 xl:col-span-6 xl:row-span-2 rounded-3xl bg-gradient-to-br from-leaf-600 via-leaf-700 to-navy text-white p-6 shadow-card-lg">
-          <span aria-hidden="true" className="hero-blob w-72 h-72 -top-24 -right-10 bg-brand-2" />
-          <span aria-hidden="true" className="hero-blob w-60 h-60 -bottom-24 left-1/4 bg-saffron-400" style={{ animationDelay: "-6s", opacity: 0.35 }} />
-          <span aria-hidden="true" className="hero-dots absolute inset-0" />
-          <Confetti />
-          <div className="relative z-20 grid sm:grid-cols-[minmax(0,1fr)_150px] gap-4 h-full">
-            <div className="flex flex-col min-w-0">
-              <p className="text-xs font-mono uppercase tracking-[0.2em] text-white/70">{todayLabel()}</p>
-              <h1 className="mt-1.5 font-display text-2xl sm:text-[34px] font-extrabold leading-tight">
-                {greeting()}, {first} <span className="hero-wave" aria-hidden="true">👋</span>
-              </h1>
-              <p className="mt-1.5 text-sm text-white/80">CIMP-BIIF at a glance · figures from May 2024 onwards</p>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {[
-                  { label: "in review", value: openCount, href: "/approvals?filter=pending", urgent: false },
-                  { label: "waiting on you", value: queue.length, href: "/approvals?filter=queue", urgent: queue.length > 0 },
-                  { label: "to-dos", value: todoCount, href: "#todo", urgent: todoCount > 0 },
-                ].map((c) => (
-                  <li key={c.label}>
-                    <Link href={c.href} className={`bento-wiggle inline-flex items-baseline gap-2 rounded-full px-3.5 py-1 backdrop-blur-md border hover:bg-white/20 transition-colors ${c.urgent ? "bg-saffron-500/30 border-saffron-300/50" : "bg-white/10 border-white/20"}`}>
-                      <span className="font-display text-lg font-bold tabular-nums">{c.value}</span>
-                      <span className="text-xs text-white/85">{c.label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-auto pt-4 flex flex-wrap gap-2">
-                <Link href="/approvals" className="hero-shine px-4 py-2 rounded-2xl bg-white text-navy text-sm font-bold shadow-card hover:-translate-y-0.5 transition-transform">Review applications →</Link>
-                <Link href="/startups" className="px-4 py-2 rounded-2xl bg-white/10 border border-white/25 text-white text-sm font-semibold backdrop-blur-md hover:bg-white/20 transition-colors">Startup directory</Link>
-                <OpenAiButton mode="talk" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-saffron-500/90 border border-saffron-300/50 text-white text-sm font-semibold hover:bg-saffron-500 transition-colors">
-                  <span className="ai-orb" aria-hidden="true">✦</span> Ask AI · Talk
-                </OpenAiButton>
-              </div>
-            </div>
-            <div className="hidden sm:flex items-center justify-center">
-              <BodhiTree className="block w-full h-auto drop-shadow-[0_10px_30px_rgba(0,0,0,0.25)]" treeOpacity={1} />
-            </div>
-          </div>
+        <BentoTile tilt={false} className="md:col-span-6 xl:col-span-6 xl:row-span-2 rounded-3xl bg-gradient-to-br from-leaf-600 via-leaf-700 to-navy text-white shadow-card-lg min-h-[300px]">
+          <HeroInteractive first={first} greeting={greeting()} dateLabel={todayLabel()} insights={insights}
+            chips={[
+              { label: "in review", value: openCount, href: "/approvals?filter=pending" },
+              { label: "waiting on you", value: queue.length, href: "/approvals?filter=queue", urgent: queue.length > 0 },
+              { label: "to-dos", value: todoCount, href: "#todo", urgent: todoCount > 0 },
+            ]}
+            tree={<BodhiTree className="block w-full h-auto drop-shadow-[0_10px_30px_rgba(0,0,0,0.25)]" treeOpacity={1} />}
+            actions={<>
+              <Link href="/approvals" className="hero-shine px-4 py-2 rounded-2xl bg-white text-navy text-sm font-bold shadow-card hover:-translate-y-0.5 transition-transform">Review applications →</Link>
+              <Link href="/startups" className="px-4 py-2 rounded-2xl bg-white/10 border border-white/25 text-white text-sm font-semibold backdrop-blur-md hover:bg-white/20 hover:-translate-y-0.5 transition-all">Startup directory</Link>
+              <OpenAiButton mode="talk" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-saffron-500/90 border border-saffron-300/50 text-white text-sm font-semibold hover:bg-saffron-500 hover:-translate-y-0.5 transition-all">
+                <span className="ai-orb" aria-hidden="true">✦</span> Ask AI · Talk
+              </OpenAiButton>
+            </>} />
         </BentoTile>
 
         {/* ─── Colour stat blocks ─── */}
@@ -167,26 +157,7 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
 
         {/* ─── Charts ─── */}
         <Panel className="md:col-span-6 xl:col-span-7" title="Incubation trend" d={120} action={<Link href="/startups" className={pill}>Directory</Link>}>
-          <div className="flex flex-wrap items-end gap-x-8 gap-y-2 mb-1">
-            <div>
-              <p className="flex items-center gap-1.5 text-xs text-muted"><span className="w-4 border-t-[3px] border-brand" aria-hidden="true" /> Incubated</p>
-              <p className="font-bold text-navy mt-0.5"><CountUp value={trendAll} /></p>
-            </div>
-            <div>
-              <p className="flex items-center gap-1.5 text-xs text-muted"><span className="w-4 border-t-[3px] border-dashed border-saffron-500" aria-hidden="true" /> Now at MVP or Scale</p>
-              <p className="font-bold text-navy mt-0.5"><CountUp value={trendMature} /></p>
-            </div>
-            <div className="ml-auto w-36">
-              <p className="flex justify-between text-xs text-muted">Matured <span className="font-bold text-navy text-sm">{trendAll ? Math.round((trendMature * 100) / trendAll) : 0}%</span></p>
-              <span className="mt-1.5 block h-2 bg-bg rounded-full overflow-hidden"><span className="dash-bar block h-full bg-saffron-500 rounded-full" style={{ width: `${trendAll ? (trendMature * 100) / trendAll : 0}%` }} /></span>
-            </div>
-          </div>
-          {years.length ? (
-            <LineChart height={190} labels={years.map(String)} series={[
-              { name: "Incubated", color: "#3F7A16", values: years.map((y) => byYear.get(y)?.all ?? 0) },
-              { name: "At MVP or Scale", color: "#E8731A", dashed: true, values: years.map((y) => byYear.get(y)?.mature ?? 0) },
-            ]} />
-          ) : <p className="text-sm text-muted py-10 text-center">Import the incubation records to see the trend.</p>}
+          <TrendCombo years={years} all={years.map((y) => byYear.get(y)?.all ?? 0)} mature={years.map((y) => byYear.get(y)?.mature ?? 0)} height={196} />
         </Panel>
 
         <Panel className="md:col-span-6 xl:col-span-5" tilt title="Startup stages" d={200} action={<Link href={FIGURES} className={pill}>Figures</Link>}>

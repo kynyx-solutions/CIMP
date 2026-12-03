@@ -425,3 +425,26 @@ body {
 .talk-bar { height: 30%; animation: talkBar .9s ease-in-out infinite; }
 @keyframes talkBar { 0%,100% { height: 25%; } 50% { height: 100%; } }
 @media (prefers-reduced-motion: reduce) { .talk-ring, .talk-idle, .talk-bar { animation: none !important; } }
+
+/* ─── Interactive greeting banner ─── */
+.hero-px { --mx: 0; --my: 0; }
+.hero-px-far { translate: calc(var(--mx) * -36px) calc(var(--my) * -28px); transition: translate .6s cubic-bezier(.22,1,.36,1); }
+.hero-px-near { translate: calc(var(--mx) * 48px) calc(var(--my) * 36px); transition: translate .6s cubic-bezier(.22,1,.36,1); }
+.hero-px-tree { transform: perspective(600px) rotateY(calc(var(--mx) * 18deg)) rotateX(calc(var(--my) * -12deg)) translate(calc(var(--mx) * 10px), calc(var(--my) * 8px)); transition: transform .5s cubic-bezier(.22,1,.36,1); }
+.hero-px-tree:hover { filter: drop-shadow(0 0 22px rgba(166,212,90,.55)); }
+.hero-tree-pop { animation: heroTreePop .6s cubic-bezier(.34,1.56,.64,1); }
+@keyframes heroTreePop { 0% { transform: scale(1); } 35% { transform: scale(.9) rotate(-4deg); } 70% { transform: scale(1.06) rotate(2deg); } 100% { transform: scale(1); } }
+.hero-leaf { translate: -50% -50%; animation: heroLeaf 1.1s cubic-bezier(.22,1,.36,1) forwards; opacity: 0; }
+@keyframes heroLeaf { 0% { opacity: 1; transform: translate(0,0) rotate(0) scale(.6); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 40px)) rotate(var(--r)) scale(1.1); } }
+.hero-insight { animation: heroInsight .5s cubic-bezier(.22,1,.36,1); }
+@keyframes heroInsight { from { opacity: 0; transform: translateY(10px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.hero-progress { animation: heroProgress 4.5s linear forwards; transform-origin: left; }
+@keyframes heroProgress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hero-live { animation: heroLive 2s ease-in-out infinite; }
+@keyframes heroLive { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+.hero-wave-hover:hover { animation: heroWaveFast .5s ease-in-out 2; }
+@keyframes heroWaveFast { 0%,100% { transform: rotate(0); } 25% { transform: rotate(22deg); } 75% { transform: rotate(-12deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-px-far, .hero-px-near, .hero-px-tree { translate: none; transform: none; }
+  .hero-leaf, .hero-insight, .hero-progress, .hero-live, .hero-tree-pop, .hero-wave-hover:hover { animation: none; }
+}

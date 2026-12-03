@@ -53,7 +53,7 @@ export function BentoTile({ children, className = "", delay = 0, tilt = true, hr
       onPointerEnter={() => setHover(true)}
       onPointerLeave={leave}
       style={canTilt ? { rotateX: rx, rotateY: ry, transformPerspective: 1000 } : undefined}
-      className={`relative min-w-0 overflow-hidden ${className}`}
+      className={`relative min-w-0 overflow-clip ${className}`}
     >
       {href ? <Link href={href} aria-label={label} className="absolute inset-0 z-20 rounded-[inherit] outline-none focus-visible:ring-4 focus-visible:ring-brand-2" /> : null}
       {inner}
