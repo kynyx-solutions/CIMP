@@ -7,7 +7,7 @@ export type ToastMsg = { text: string; ok: boolean } | null;
 /** `flash("Saved")` shows a message for `ms` milliseconds; `flash("Failed", false)` shows an error. */
 export function useFlash(ms = 5000) {
   const [msg, setMsg] = useState<ToastMsg>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const flash = useCallback((text: string, ok = true) => {
     setMsg({ text, ok });
     clearTimeout(timer.current);

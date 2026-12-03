@@ -20,7 +20,8 @@ function authorised(req: NextRequest) {
   return matches(req.headers.get("x-cron-secret") ?? "");
 }
 
-export async function GET(req: NextRequest, { params }: { params: { job: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ job: string }> }) {
+  const params = await props.params;
   if (!process.env.CRON_SECRET) return NextResponse.json({ error: "Scheduler not configured" }, { status: 503 });
   const bearer = (req.headers.get("authorization") ?? "").replace(/^Bearer /, "");
   if (!matches(bearer)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -33,7 +34,8 @@ export async function GET(req: NextRequest, { params }: { params: { job: string 
   return NextResponse.json({ status: run.status, summary: run.summary });
 }
 
-export async function POST(req: NextRequest, { params }: { params: { job: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ job: string }> }) {
+  const params = await props.params;
   if (!process.env.CRON_SECRET) return NextResponse.json({ error: "Scheduler not configured" }, { status: 503 });
   if (!authorised(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!JOB_KEYS.includes(params.job as JobKey)) return NextResponse.json({ error: "Unknown job" }, { status: 404 });

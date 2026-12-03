@@ -100,7 +100,7 @@ export function forgetSession(userId: string) {
 
 export async function getTokenFromCookies(): Promise<JWTPayload | null> {
   try {
-    const token = cookies().get(COOKIE_NAME)?.value;
+    const token = (await cookies()).get(COOKIE_NAME)?.value;
     if (!token) return null;
     return await verifySession(token);
   } catch {

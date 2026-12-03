@@ -16,7 +16,7 @@ import {
 } from '@/lib/workflow';
 
 async function getUser() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const token = cookieStore.get('incubator_token')?.value;
   if (!token) return null;
   return verifySession(token);

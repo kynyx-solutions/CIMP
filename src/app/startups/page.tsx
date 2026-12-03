@@ -66,7 +66,8 @@ async function getPublicStartups(): Promise<Listing[]> {
   ];
 }
 
-export default async function PublicStartupsPage({ searchParams }: { searchParams: Search }) {
+export default async function PublicStartupsPage(props: { searchParams: Promise<Search> }) {
+  const searchParams = await props.searchParams;
   const all = await getPublicStartups();
   const q = (searchParams.q ?? "").trim().toLowerCase();
   const sector = searchParams.industry ?? "";

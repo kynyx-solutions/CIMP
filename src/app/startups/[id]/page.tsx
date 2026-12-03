@@ -31,7 +31,8 @@ const getPortfolioStartup = cache(async (id: string) => {
   });
 });
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const s = await getStartup(params.id);
   if (s) return { title: s.startupName, description: `${s.startupName}: ${s.idea}` };
   const p = await getPortfolioStartup(params.id);
@@ -39,7 +40,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   return { title: "Startup not found" };
 }
 
-export default async function StartupProfile({ params }: { params: { id: string } }) {
+export default async function StartupProfile(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const s = await getStartup(params.id);
   if (!s) {
     const p = await getPortfolioStartup(params.id);

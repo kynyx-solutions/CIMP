@@ -12,7 +12,8 @@ import { receiveUpload, replaceStored } from "@/lib/uploads";
 import { notify } from "@/lib/notify";
 import { audit } from "@/lib/audit";
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = await getSessionUser(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!isId(params.id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -35,7 +36,8 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   return NextResponse.json({ success: true });
 }
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = await getSessionUser(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!isId(params.id)) return NextResponse.json({ error: "Not found" }, { status: 404 });

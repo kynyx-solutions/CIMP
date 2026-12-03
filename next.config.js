@@ -42,8 +42,7 @@ const nextConfig = {
   // Self-contained server bundle for the Docker image (only used by `next build`).
   output: process.env.NEXT_OUTPUT === 'standalone' ? 'standalone' : undefined,
   poweredByHeader: false,
-  // src/instrumentation.ts starts the in-app scheduler when the server boots
-  experimental: { instrumentationHook: true },
+  // src/instrumentation.ts starts the in-app scheduler when the server boots (on by default since Next 15)
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

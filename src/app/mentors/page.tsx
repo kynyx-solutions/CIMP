@@ -43,7 +43,8 @@ async function loadNetwork(): Promise<{ members: NetworkMember[]; sample: boolea
   return { members: SAMPLE_MENTORS, sample: true };
 }
 
-export default async function MentorsPage({ searchParams }: { searchParams: { type?: string; sector?: string } }) {
+export default async function MentorsPage(props: { searchParams: Promise<{ type?: string; sector?: string }> }) {
+  const searchParams = await props.searchParams;
   const { members: MENTORS, sample: IS_SAMPLE } = await loadNetwork();
   const SECTORS = Array.from(new Set(MENTORS.flatMap((m) => m.sectors))).filter((s) => s !== "All sectors").sort();
   const type = searchParams.type ?? "";

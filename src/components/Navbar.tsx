@@ -204,7 +204,7 @@ export default function Navbar({ user }: NavbarProps) {
   // Wide screens: the sidebar shows icons only. It opens with names while the pointer is over it (or
   // keyboard focus is inside it), or from the top-bar menu button; the « button closes it again.
   const [open, setOpen] = useState(false);
-  const openTimer = useRef<ReturnType<typeof setTimeout>>();
+  const openTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const held = useRef(false); // after «, stay closed until the pointer leaves the sidebar
   const sidebarRef = useRef<HTMLElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);

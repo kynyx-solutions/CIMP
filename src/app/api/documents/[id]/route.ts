@@ -16,7 +16,8 @@ async function load(id: string) {
   });
 }
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (!isId(params.id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const doc = await load(params.id);
   if (!doc) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -32,7 +33,8 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   return sendStored(doc.storedName, { fileName: doc.fileName, contentType: doc.mimeType, inline, publicCache: publicLogo });
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = await getSessionUser(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!isId(params.id)) return NextResponse.json({ error: "Not found" }, { status: 404 });

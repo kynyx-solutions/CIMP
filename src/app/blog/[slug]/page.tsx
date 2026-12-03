@@ -13,12 +13,14 @@ const getPost = cache(async (slug: string) => {
   return prisma.blogPost.findFirst({ where: { slug, status: "published" } });
 });
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const p = await getPost(params.slug);
   return p ? { title: p.title, description: p.excerpt } : { title: "Post not found" };
 }
 
-export default async function BlogPost({ params }: { params: { slug: string } }) {
+export default async function BlogPost(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const p = await getPost(params.slug);
   if (!p) notFound();
   return (

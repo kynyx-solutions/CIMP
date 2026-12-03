@@ -11,7 +11,8 @@ import { sendStored } from "@/lib/storage";
 import { receiveUpload, replaceStored } from "@/lib/uploads";
 import { audit } from "@/lib/audit";
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = await getSessionUser(req);
   if (!user || !isId(params.id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const r = await prisma.financeRequest.findUnique({ where: { id: params.id } });
@@ -28,7 +29,8 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   return NextResponse.json({ success: true });
 }
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = await getSessionUser(req);
   if (!user || !isId(params.id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const r = await prisma.financeRequest.findUnique({ where: { id: params.id } });

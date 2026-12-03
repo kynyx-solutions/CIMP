@@ -7,7 +7,8 @@ import { DATASETS, REPORT_ROLES, type DatasetKey } from "@/lib/exports";
 import { sendStored } from "@/lib/storage";
 import { audit } from "@/lib/audit";
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = await getSessionUser(req);
   if (!user || !REPORT_ROLES.includes(user.role)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   if (!isId(params.id)) return NextResponse.json({ error: "Not found" }, { status: 404 });

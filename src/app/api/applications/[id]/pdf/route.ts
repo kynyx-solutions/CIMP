@@ -11,7 +11,8 @@ import { DOC_KIND_MAP, type DocKind } from "@/lib/documents";
 import { PdfBuilder, pdfResponse, BRAND, MUTED } from "@/lib/pdf";
 import { audit } from "@/lib/audit";
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = await getSessionUser(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!isId(params.id)) return NextResponse.json({ error: "Not found" }, { status: 404 });

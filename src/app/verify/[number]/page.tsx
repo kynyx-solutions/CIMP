@@ -8,7 +8,8 @@ import { PublicHeader, PublicFooter } from "@/components/public/Site";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Verify an ID card", robots: { index: false } };
 
-export default async function VerifyPage({ params }: { params: { number: string } }) {
+export default async function VerifyPage(props: { params: Promise<{ number: string }> }) {
+  const params = await props.params;
   const number = CARD_NUMBER.test(params.number) ? params.number : null;
   const card = number ? await prisma.idCard.findUnique({ where: { number }, select: { number: true, holderName: true, role: true, organisation: true, issuedAt: true, expiresAt: true, status: true } }) : null;
   const valid = !!card && card.status === "active" && card.expiresAt > new Date();
