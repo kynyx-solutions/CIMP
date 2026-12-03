@@ -8,6 +8,8 @@ import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { APPLICANT_MESSENGERS, APPLICANT_VIEWERS, OFFICE_ROLES, ROLE_LABELS } from "@/lib/workflow";
 import ChatDock from "@/components/ChatDock";
+import NotificationsPanel from "@/components/NotificationsPanel";
+import { Toaster } from "@/components/base/toast/toast";
 import { UNREAD_EVENT } from "@/lib/chat-client";
 
 // 24×24 outline icons (stroke paths)
@@ -345,7 +347,7 @@ export default function Navbar({ user }: NavbarProps) {
             {/* Notifications */}
             <div className="relative" ref={notifRef}>
               <button
-                onClick={() => { setShowNotifs(!showNotifs); if (!showNotifs && notifCount > 0) markAllRead(); }}
+                onClick={() => { setShowNotifs(!showNotifs); if (!showNotifs) fetchNotifs(); }}
                 aria-label={`Notifications${notifCount ? ` (${notifCount} unread)` : ""}`} aria-expanded={showNotifs}
                 className="relative p-2.5 rounded-xl text-secondary hover:bg-bg hover:text-brand transition-colors"
               >
@@ -353,21 +355,8 @@ export default function Navbar({ user }: NavbarProps) {
                 <CountBadge n={notifCount} />
               </button>
               {showNotifs && (
-                <div className="absolute right-0 top-12 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-card-lg border border-border overflow-hidden animate-fade-in">
-                  <div className="px-4 py-3 border-b border-border flex justify-between items-center">
-                    <span className="text-xs font-bold text-muted uppercase tracking-wider">Notifications</span>
-                    {notifCount > 0 && <button onClick={markAllRead} className="text-xs text-brand font-semibold">Mark all read</button>}
-                  </div>
-                  <div className="max-h-80 overflow-y-auto">
-                    {notifs.length === 0 ? (
-                      <div className="text-center py-8 text-muted text-sm font-body">No new notifications</div>
-                    ) : notifs.map((n: any) => (
-                      <div key={n._id} className={`px-4 py-3 border-b border-border last:border-0 ${!n.read ? "bg-leaf-50/50" : ""}`}>
-                        <p className={`text-sm font-body ${n.read ? "text-secondary" : "text-navy font-semibold"}`}>{n.title}</p>
-                        <p className="text-xs text-muted mt-0.5 line-clamp-2 font-body">{n.message}</p>
-                      </div>
-                    ))}
-                  </div>
+                <div className="absolute right-0 top-12 w-[420px] max-w-[calc(100vw-2rem)] z-50 animate-fade-in">
+                  <NotificationsPanel items={notifs} onMarkAllRead={markAllRead} />
                 </div>
               )}
             </div>
@@ -412,6 +401,9 @@ export default function Navbar({ user }: NavbarProps) {
           </div>
         </div>
       </header>
+
+      {/* Confirmation and error messages (BoardUI toasts), clear of the chat button */}
+      <Toaster position="top-end" className="top-20 sm:top-20" />
 
       {/* Chat on every signed-in page */}
       <ChatDock role={user.role} />

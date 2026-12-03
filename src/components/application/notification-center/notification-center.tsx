@@ -1,4 +1,6 @@
 "use client";
+// BoardUI Notification Center (free). CIMP-BIIF additions: tab names (Messages, Updates) and
+// onMarkAllRead, so the portal can save "mark all read".
 
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 
@@ -55,6 +57,8 @@ export interface NotificationCenterProps
   tab?: NotificationCenterTab;
   onTabChange?: (tab: NotificationCenterTab) => void;
   onAction?: (notificationId: string, actionId: string) => void;
+  /** Called after "Mark all read", to save it (CIMP-BIIF addition). */
+  onMarkAllRead?: () => void;
   title?: string;
   emptyMessage?: string;
   ref?: Ref<HTMLDivElement>;
@@ -79,8 +83,8 @@ const styles = sortCx({
 
 const TABS: { id: NotificationCenterTab; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "mentions", label: "Mentions" },
-  { id: "system", label: "System" },
+  { id: "mentions", label: "Messages" },
+  { id: "system", label: "Updates" },
 ];
 
 function NotificationVisual({ item }: { item: NotificationCenterItem }) {
@@ -128,6 +132,7 @@ export function NotificationCenter({
   tab,
   onTabChange,
   onAction,
+  onMarkAllRead,
   title = "Notifications",
   emptyMessage = "You’re all caught up.",
   className,
@@ -166,6 +171,7 @@ export function NotificationCenter({
 
   const markAllRead = () => {
     setReadIds(new Set(notifications.filter((item) => item.unread).map((item) => item.id)));
+    onMarkAllRead?.();
   };
 
   return localize((

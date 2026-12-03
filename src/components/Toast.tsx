@@ -1,6 +1,7 @@
 "use client";
-// Short confirmation or error message in the top-right corner, shared by the work pages.
+// Short confirmation or error messages for the work pages, shown as BoardUI toasts.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "@/components/base/toast/toast";
 
 export type ToastMsg = { text: string; ok: boolean } | null;
 
@@ -17,11 +18,13 @@ export function useFlash(ms = 5000) {
   return { msg, flash, setMsg };
 }
 
+/**
+ * Shows each new message as a BoardUI toast (rendered by the Toaster in the app shell,
+ * src/components/Navbar.tsx). Pages keep using useFlash / <Toast msg={msg} /> as before.
+ */
 export default function Toast({ msg }: { msg: ToastMsg }) {
-  if (!msg) return null;
-  return (
-    <div role="status" className={`fixed top-5 right-5 z-50 px-5 py-3 rounded-xl border text-sm font-body shadow-card-lg ${msg.ok ? "bg-leaf-50 border-leaf-200 text-leaf-800" : "bg-red-50 border-red-200 text-red-700"}`}>
-      {msg.text}
-    </div>
-  );
+  useEffect(() => {
+    if (msg) toast(msg.text, { status: msg.ok ? "success" : "error" });
+  }, [msg]);
+  return null;
 }
