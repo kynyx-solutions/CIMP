@@ -104,7 +104,7 @@ export default function VerifyEmailPage() {
                 aria-label={`Digit ${i + 1}`} value={digit}
                 onChange={(e) => handleOtpChange(i, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(i, e)}
-                className="w-12 h-14 sm:w-14 sm:h-16 text-center text-2xl font-display font-bold text-navy bg-white border border-border rounded-xl focus:outline-none focus:border-brand-2 focus:ring-4 focus:ring-leaf-100 transition" />
+                className="w-12 h-14 sm:w-14 sm:h-16 text-center text-2xl font-display font-bold text-navy bg-white border border-border rounded-xl focus:outline-hidden focus:border-brand-2 focus:ring-4 focus:ring-leaf-100 transition" />
             ))}
           </div>
         </fieldset>

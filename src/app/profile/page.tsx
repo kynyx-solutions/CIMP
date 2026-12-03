@@ -83,13 +83,13 @@ export default function ProfilePage() {
                 <form onSubmit={saveName} className="flex flex-wrap items-center gap-2">
                   <label htmlFor="name" className="sr-only">Full name</label>
                   <input id="name" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={80} required autoFocus
-                    className="flex-1 min-w-[200px] bg-bg border border-border rounded-xl px-4 py-2.5 text-navy font-body focus:outline-none focus:border-brand-2 focus:ring-2 focus:ring-leaf-100" />
+                    className="flex-1 min-w-[200px] bg-bg border border-border rounded-xl px-4 py-2.5 text-navy font-body focus:outline-hidden focus:border-brand-2 focus:ring-2 focus:ring-leaf-100" />
                   <button type="submit" disabled={busy} className="px-4 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold font-body disabled:opacity-50">{busy ? "Saving…" : "Save"}</button>
                   <button type="button" onClick={() => { setEditing(false); setName(account.name); }} className="px-4 py-2.5 rounded-xl border border-border text-sm font-body text-secondary">Cancel</button>
                 </form>
               ) : (
                 <div className="flex flex-wrap items-center gap-3">
-                  <h2 className="font-display text-2xl font-bold text-navy break-words">{account.name}</h2>
+                  <h2 className="font-display text-2xl font-bold text-navy wrap-break-word">{account.name}</h2>
                   <button onClick={() => setEditing(true)} className="text-sm font-body font-semibold text-brand hover:underline">Edit name</button>
                 </div>
               )}
@@ -103,7 +103,7 @@ export default function ProfilePage() {
             {rows.map((r) => (
               <div key={r.k}>
                 <dt className="text-[11px] font-mono text-muted uppercase tracking-wider">{r.k}</dt>
-                <dd className="font-body text-navy font-semibold mt-0.5 break-words">{r.v}</dd>
+                <dd className="font-body text-navy font-semibold mt-0.5 wrap-break-word">{r.v}</dd>
                 {r.note && <dd className="text-xs text-muted font-body">{r.note}</dd>}
               </div>
             ))}

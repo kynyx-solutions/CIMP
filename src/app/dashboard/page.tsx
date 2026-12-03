@@ -162,7 +162,7 @@ export default async function DashboardPage() {
                   <ul className="space-y-2">
                     {app.steps.map((s: any) => (
                       <li key={s.id} className="text-sm font-body text-secondary flex flex-col sm:flex-row sm:gap-2">
-                        <span className="text-faint font-mono text-xs w-36 flex-shrink-0">{new Date(s.at).toLocaleDateString('en-IN')}</span>
+                        <span className="text-faint font-mono text-xs w-36 shrink-0">{new Date(s.at).toLocaleDateString('en-IN')}</span>
                         {/* Internal remarks stay with the office; only the rejection reason is shared above. */}
                         <span><strong className="text-navy">{ROLE_LABELS[s.actorRole]}</strong>: {s.action}</span>
                       </li>
@@ -263,7 +263,7 @@ export default async function DashboardPage() {
                     {serializedActivity.map((act: any, i: number) => (
                       <div key={act._id} className="flex gap-3">
                         <div className="flex flex-col items-center">
-                          <div className="w-7 h-7 rounded-full bg-leaf-50 border border-leaf-200 flex items-center justify-center text-xs flex-shrink-0">
+                          <div className="w-7 h-7 rounded-full bg-leaf-50 border border-leaf-200 flex items-center justify-center text-xs shrink-0">
                             {ROLE_ICONS[act.actorRole] ?? '•'}
                           </div>
                           {i < serializedActivity.length - 1 && <div className="w-px flex-1 bg-border mt-1" />}

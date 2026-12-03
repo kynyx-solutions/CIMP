@@ -139,7 +139,7 @@ export default function ApplyPage() {
                       <div className="flex justify-between gap-3 mt-1">
                         <p id={`${f.key}-help`} className="text-xs text-muted font-body">{f.help}</p>
                         {f.maxLength && (f.type === 'textarea' || f.key === 'idea') && (
-                          <p className="text-[11px] text-faint font-mono flex-shrink-0">{String(form[f.key] ?? '').length}/{f.maxLength}</p>
+                          <p className="text-[11px] text-faint font-mono shrink-0">{String(form[f.key] ?? '').length}/{f.maxLength}</p>
                         )}
                       </div>
                     </div>
@@ -189,7 +189,7 @@ export default function ApplyPage() {
             <ol className="space-y-3">
               {PIPELINE.map((s, i) => (
                 <li key={s} className="flex gap-3 text-sm font-body">
-                  <span className="w-6 h-6 rounded-full bg-leaf-50 border border-leaf-100 text-brand text-xs font-mono flex items-center justify-center flex-shrink-0">{i + 1}</span>
+                  <span className="w-6 h-6 rounded-full bg-leaf-50 border border-leaf-100 text-brand text-xs font-mono flex items-center justify-center shrink-0">{i + 1}</span>
                   <span className="text-navy">{s === 'ceo_approved' ? "You're in! 🎉" : STAGES[s].label}</span>
                 </li>
               ))}

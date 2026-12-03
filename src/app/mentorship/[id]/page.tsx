@@ -15,7 +15,7 @@ type DocReq = { _id: string; title: string; note: string | null; status: string;
 type Data = { connection: { _id: string; mentorName: string; menteeName: string; startupName: string | null }; role: "mentor" | "mentee" | "office"; canAct: boolean; sessions: Session[]; docRequests: DocReq[] };
 
 const when = (d: string) => new Date(d).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-const input = "w-full bg-bg border border-border rounded-xl px-3 py-2.5 text-sm font-body text-navy focus:outline-none focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
+const input = "w-full bg-bg border border-border rounded-xl px-3 py-2.5 text-sm font-body text-navy focus:outline-hidden focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
 const chip = (s: string) => s === "completed" || s === "uploaded" ? "bg-leaf-50 text-leaf-800 border-leaf-200" : s === "cancelled" || s === "closed" ? "bg-slate-50 text-slate-600 border-slate-200" : "bg-amber-50 text-amber-800 border-amber-200";
 const Stars = ({ n }: { n: number }) => <span aria-label={`${n} out of 5`} className="text-saffron-500 tracking-tight">{"★".repeat(n)}<span className="text-slate-300">{"★".repeat(5 - n)}</span></span>;
 

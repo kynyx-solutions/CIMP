@@ -71,7 +71,7 @@ export default function GoogleButton({
         type="button"
         onClick={handleGoogleLogin}
         disabled={disabled}
-        className="w-full py-3 bg-white border border-slate-200 rounded-xl text-navy font-semibold font-body text-sm flex items-center justify-center gap-2.5 hover:border-slate-300 hover:shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full py-3 bg-white border border-slate-200 rounded-xl text-navy font-semibold font-body text-sm flex items-center justify-center gap-2.5 hover:border-slate-300 hover:shadow-xs transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <IconGoogle />
         Continue with Google

@@ -101,11 +101,11 @@ function Avatar({ name, image, className = "w-9 h-9" }: { name: string; image?: 
   if (image) {
     // Google profile photo: an external URL, not worth the image optimiser
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={image} alt="" className={`${className} rounded-full object-cover border-2 border-white shadow-sm`} />;
+    return <img src={image} alt="" className={`${className} rounded-full object-cover border-2 border-white shadow-xs`} />;
   }
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
   return (
-    <span aria-hidden="true" className={`${className} rounded-full bg-brand text-white font-display font-bold text-sm flex items-center justify-center border-2 border-white shadow-sm`}>
+    <span aria-hidden="true" className={`${className} rounded-full bg-brand text-white font-display font-bold text-sm flex items-center justify-center border-2 border-white shadow-xs`}>
       {initials || "?"}
     </span>
   );
@@ -126,7 +126,7 @@ function SideNav({ links, pathname, onNavigate, compact = false }: { links: NavL
               <Link href={l.href} onClick={onNavigate} aria-current={active ? "page" : undefined} title={compact ? l.label : undefined}
                 className={`group flex items-center gap-3 py-2.5 rounded-xl text-sm font-body transition-all duration-200 ${compact ? "justify-center px-0 w-12 mx-auto" : "px-4"} ${
                   active ? "bg-leaf-50 text-brand font-semibold shadow-[0_6px_16px_-8px_rgba(63,122,22,0.45)]" : `text-secondary hover:bg-bg hover:text-navy ${compact ? "" : "hover:translate-x-0.5"}`}`}>
-                <Icon name={l.icon} className={`w-5 h-5 flex-shrink-0 transition-colors ${active ? "text-brand" : "text-muted group-hover:text-brand"}`} />
+                <Icon name={l.icon} className={`w-5 h-5 shrink-0 transition-colors ${active ? "text-brand" : "text-muted group-hover:text-brand"}`} />
                 <span className={compact ? "sr-only" : "truncate whitespace-nowrap"}>{l.label}</span>
                 {active && !compact && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-brand" aria-hidden="true" />}
               </Link>
@@ -146,7 +146,7 @@ function SideNav({ links, pathname, onNavigate, compact = false }: { links: NavL
 
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/dashboard" aria-label="CIMP-BIIF dashboard" className={`flex items-center gap-3 h-20 flex-shrink-0 ${compact ? "justify-center px-2" : "px-6"}`}>
+    <Link href="/dashboard" aria-label="CIMP-BIIF dashboard" className={`flex items-center gap-3 h-20 shrink-0 ${compact ? "justify-center px-2" : "px-6"}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/cimp-biif-logo.jpg" alt="" className="h-11 w-auto rounded-md" />
       <span className={compact ? "sr-only" : "whitespace-nowrap"}>
@@ -161,7 +161,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
 function SiteCard({ compact = false }: { compact?: boolean }) {
   if (compact) {
     return (
-      <div className="flex-shrink-0 border-t border-border py-3">
+      <div className="shrink-0 border-t border-border py-3">
         <Link href="/" title="Public website" className="group flex items-center justify-center w-12 mx-auto py-2.5 rounded-xl text-muted hover:bg-bg hover:text-brand">
           <Icon name="globe" className="w-5 h-5" /><span className="sr-only">Public website</span>
         </Link>
@@ -169,8 +169,8 @@ function SiteCard({ compact = false }: { compact?: boolean }) {
     );
   }
   return (
-    <div className="flex-shrink-0 border-t border-border">
-      <div className="hidden [@media(min-height:940px)]:block m-4 rounded-2xl p-4 text-white bg-gradient-to-br from-leaf-600 to-navy relative overflow-hidden">
+    <div className="shrink-0 border-t border-border">
+      <div className="hidden [@media(min-height:940px)]:block m-4 rounded-2xl p-4 text-white bg-linear-to-br from-leaf-600 to-navy relative overflow-hidden">
         <span aria-hidden="true" className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-white/10" />
         <span aria-hidden="true" className="absolute right-3 top-3 w-10 h-10 rounded-full bg-brand-2/30" />
         <p className="relative font-display font-bold leading-snug">Public website</p>
@@ -285,8 +285,8 @@ export default function Navbar({ user }: NavbarProps) {
         onFocus={(e) => { if (!held.current && e.target instanceof HTMLElement && e.target.matches(":focus-visible")) setOpen(true); }}
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}
         className={`hidden lg:flex fixed inset-y-0 left-0 flex-col bg-white border-r border-border overflow-hidden transition-[width,box-shadow] duration-200 ease-out ${
-          open ? "w-64 z-[60] shadow-card-lg" : "w-[76px] z-40"}`}>
-        <div className="relative flex-shrink-0">
+          open ? "w-64 z-60 shadow-card-lg" : "w-[76px] z-40"}`}>
+        <div className="relative shrink-0">
           <Brand compact={!open} />
           {open && (
             <button type="button" onClick={collapse} aria-label="Show icons only" title="Show icons only"
@@ -301,8 +301,8 @@ export default function Navbar({ user }: NavbarProps) {
 
       {/* Drawer (phones and tablets) */}
       {drawer && (
-        <div className="lg:hidden fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Menu">
-          <button aria-label="Close menu" onClick={() => setDrawer(false)} className="absolute inset-0 bg-navy/40 backdrop-blur-sm animate-fade-in" />
+        <div className="lg:hidden fixed inset-0 z-60" role="dialog" aria-modal="true" aria-label="Menu">
+          <button aria-label="Close menu" onClick={() => setDrawer(false)} className="absolute inset-0 bg-navy/40 backdrop-blur-xs animate-fade-in" />
           <div className="drawer-in absolute inset-y-0 left-0 w-72 max-w-[85%] bg-white flex flex-col shadow-card-lg">
             <div className="flex items-center justify-between pr-3">
               <Brand />
@@ -329,7 +329,7 @@ export default function Navbar({ user }: NavbarProps) {
               <span className="sr-only">{searchesApplications ? "Search applications" : "Search startups"}</span>
               <Icon name="search" className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-brand" />
               <input name="q" type="search" placeholder={searchesApplications ? "Search applications, founders, sectors…" : "Search startups…"}
-                className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-bg border border-transparent text-sm font-body text-navy placeholder:text-faint focus:outline-none focus:bg-white focus:border-brand-2 focus:shadow-blue transition" />
+                className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-bg border border-transparent text-sm font-body text-navy placeholder:text-faint focus:outline-hidden focus:bg-white focus:border-brand-2 focus:shadow-blue transition" />
             </label>
           </form>
 

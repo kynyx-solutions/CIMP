@@ -12,7 +12,7 @@ type Partner = { _id: string; name: string; type: string; stage: string; ownerNa
   website: string | null; expectedValueInr: number | null; notes: string | null; mouSignedOn: string | null; mouExpiresOn: string | null; activities: Activity[] };
 type Data = { partners: Partner[]; followUpsDue: (Activity & { partnerName: string })[]; mouExpiring: { _id: string; name: string; mouExpiresOn: string }[] };
 
-const input = "w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm font-body text-navy focus:outline-none focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
+const input = "w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm font-body text-navy focus:outline-hidden focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
 const d10 = (s: string | null) => (s ? s.slice(0, 10) : "");
 const date = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 const EMPTY = { name: "", type: "corporate", stage: "lead", contactName: "", contactEmail: "", contactPhone: "", website: "", expectedValueInr: "", notes: "", mouSignedOn: "", mouExpiresOn: "" };
@@ -60,7 +60,7 @@ export default function CrmPage() {
               <div className="bg-white border border-amber-300 rounded-2xl p-4 shadow-card">
                 <p className="text-[11px] font-mono text-amber-800 uppercase tracking-wider">Follow-ups due</p>
                 <ul className="mt-2 space-y-1.5 text-sm font-body">
-                  {d.followUpsDue.map((a) => <li key={a._id} className="flex gap-2"><button onClick={() => call("PATCH", { activityId: a._id, done: true }, "Marked done.")} aria-label="Mark done" className="w-4 h-4 mt-0.5 border border-border rounded flex-shrink-0" /><span><strong className="text-navy">{a.partnerName}</strong> · {a.summary} <span className="text-xs text-muted">({date(a.dueAt!)})</span></span></li>)}
+                  {d.followUpsDue.map((a) => <li key={a._id} className="flex gap-2"><button onClick={() => call("PATCH", { activityId: a._id, done: true }, "Marked done.")} aria-label="Mark done" className="w-4 h-4 mt-0.5 border border-border rounded-sm shrink-0" /><span><strong className="text-navy">{a.partnerName}</strong> · {a.summary} <span className="text-xs text-muted">({date(a.dueAt!)})</span></span></li>)}
                 </ul>
               </div>
             )}

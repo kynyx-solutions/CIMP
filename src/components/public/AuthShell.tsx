@@ -16,7 +16,7 @@ export default function AuthShell({ title, subtitle, children }: {
   return (
     <main className="min-h-screen grid lg:grid-cols-[1fr_1.1fr] bg-bg antialiased">
       {/* Brand panel (desktop) */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-leaf-50 via-white to-leaf-100 border-r border-border hidden lg:flex flex-col justify-between p-12 xl:p-16">
+      <section className="relative overflow-hidden bg-linear-to-br from-leaf-50 via-white to-leaf-100 border-r border-border hidden lg:flex flex-col justify-between p-12 xl:p-16">
         <HexHive focus="left" />
         <Link href="/" className="relative self-start" aria-label="CIMP-BIIF home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -66,7 +66,7 @@ export default function AuthShell({ title, subtitle, children }: {
 }
 
 export const inputCls =
-  "w-full bg-white border border-border rounded-xl px-4 py-3 text-navy font-body text-sm focus:outline-none focus:border-brand-2 focus:ring-4 focus:ring-leaf-100 transition placeholder:text-faint";
+  "w-full bg-white border border-border rounded-xl px-4 py-3 text-navy font-body text-sm focus:outline-hidden focus:border-brand-2 focus:ring-4 focus:ring-leaf-100 transition placeholder:text-faint";
 
 export const primaryBtn =
   "w-full py-3.5 rounded-xl text-white font-semibold font-body text-sm bg-brand hover:opacity-90 transition disabled:opacity-50 shadow-[0_4px_20px_rgba(63,122,22,0.3)]";

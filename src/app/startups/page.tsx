@@ -84,7 +84,7 @@ export default async function PublicStartupsPage(props: { searchParams: Promise<
   );
   const filtering = Boolean(q || sector || stage || sdg);
 
-  const selectCls = "bg-white border border-border rounded-xl px-3 py-2.5 text-sm font-body text-navy focus:outline-none focus:border-brand-2";
+  const selectCls = "bg-white border border-border rounded-xl px-3 py-2.5 text-sm font-body text-navy focus:outline-hidden focus:border-brand-2";
 
   return (
     <main className="min-h-screen bg-bg antialiased">
@@ -118,7 +118,7 @@ export default async function PublicStartupsPage(props: { searchParams: Promise<
           </label>
           <label className="block">
             <span className="block text-xs font-mono text-muted uppercase tracking-wider mb-1">UN SDG</span>
-            <select name="sdg" defaultValue={sdg || ""} className={`${selectCls} max-w-[14rem]`}>
+            <select name="sdg" defaultValue={sdg || ""} className={`${selectCls} max-w-56`}>
               <option value="">All goals</option>
               {sdgOptions.map((n) => <option key={n} value={n}>SDG {n}: {SDG_GOALS[n]}</option>)}
             </select>
@@ -154,11 +154,11 @@ export default async function PublicStartupsPage(props: { searchParams: Promise<
                 <div className="flex items-center gap-3 mb-1">
                   {s.logoId ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={`/api/documents/${s.logoId}`} alt="" className="w-11 h-11 rounded-xl object-contain bg-white border border-border p-1 flex-shrink-0" />
+                    <img src={`/api/documents/${s.logoId}`} alt="" className="w-11 h-11 rounded-xl object-contain bg-white border border-border p-1 shrink-0" />
                   ) : (
-                    <div className="w-11 h-11 rounded-xl bg-leaf-50 border border-leaf-200 flex items-center justify-center font-display font-bold text-brand flex-shrink-0" aria-hidden="true">{s.name.charAt(0)}</div>
+                    <div className="w-11 h-11 rounded-xl bg-leaf-50 border border-leaf-200 flex items-center justify-center font-display font-bold text-brand shrink-0" aria-hidden="true">{s.name.charAt(0)}</div>
                   )}
-                  <h2 className="font-display text-2xl font-bold text-navy min-w-0 break-words">
+                  <h2 className="font-display text-2xl font-bold text-navy min-w-0 wrap-break-word">
                     <Link href={`/startups/${s.id}`} className="hover:text-brand after:absolute after:inset-0">{s.name}</Link>
                   </h2>
                 </div>

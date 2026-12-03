@@ -5,7 +5,7 @@ import type { FieldDef } from "@/lib/forms";
 export type FieldValue = string | string[];
 
 export const fieldInputCls =
-  "w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-navy font-body text-sm focus:outline-none focus:border-brand-2 focus:ring-2 focus:ring-leaf-100 disabled:opacity-60 disabled:cursor-not-allowed transition-colors placeholder:text-faint";
+  "w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-navy font-body text-sm focus:outline-hidden focus:border-brand-2 focus:ring-2 focus:ring-leaf-100 disabled:opacity-60 disabled:cursor-not-allowed transition-colors placeholder:text-faint";
 
 /** Form state value for a stored answer */
 export function toFieldValue(f: FieldDef, v: unknown): FieldValue {

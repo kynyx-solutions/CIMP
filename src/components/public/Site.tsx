@@ -23,7 +23,7 @@ export const PUBLIC_NAV = [
 export function BrandMark({ size = 40 }: { size?: number }) {
   // The tree circle occupies the top ~77% of the logo image.
   return (
-    <span className="inline-block overflow-hidden flex-shrink-0" style={{ width: size, height: Math.round(size * 0.95) }}>
+    <span className="inline-block overflow-hidden shrink-0" style={{ width: size, height: Math.round(size * 0.95) }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={LOGO_SRC} alt="" width={size} height={Math.round((size * 571) / 462)} className="block max-w-none" />
     </span>
@@ -35,7 +35,7 @@ export function PageHero({ eyebrow, title, desc, children }: {
   eyebrow: string; title: string; desc?: string; children?: React.ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-leaf-50 to-white border-b border-border">
+    <section className="relative overflow-hidden bg-linear-to-b from-leaf-50 to-white border-b border-border">
       <HexHive focus="left" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-24 md:pt-20 md:pb-28">
         <p className="text-saffron-600 text-xs font-mono tracking-[0.15em] uppercase font-semibold mb-4">{eyebrow}</p>
@@ -75,7 +75,7 @@ export const Arrow = () => (
 );
 
 export const Check = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-shrink-0 mt-0.5 text-brand">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 mt-0.5 text-brand">
     <polyline points="20 6 9 17 4 12" />
   </svg>
 );
@@ -84,7 +84,7 @@ export const Check = () => (
 export async function SampleTag() {
   const { sampleMode } = await getContent();
   return sampleMode.enabled ? (
-    <span className="ml-2 align-middle text-[10px] font-mono uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
+    <span className="ml-2 align-middle text-[10px] font-mono uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-sm">
       Sample
     </span>
   ) : null;

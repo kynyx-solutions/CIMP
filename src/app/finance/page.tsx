@@ -16,7 +16,7 @@ type Fund = { _id: string; applicationId: string; scheme: string; sanctionedInr:
 type Data = { role: string; viewer: boolean; ceoLimit: number; requests: Req[]; register: Fund[]; startups: { _id: string; startupName: string }[] };
 
 const TONE = { warn: "bg-amber-50 text-amber-800 border-amber-200", good: "bg-leaf-50 text-leaf-800 border-leaf-200", bad: "bg-red-50 text-red-700 border-red-200", muted: "bg-slate-50 text-slate-600 border-slate-200" };
-const input = "w-full bg-bg border border-border rounded-xl px-3 py-2.5 text-sm font-body text-navy focus:outline-none focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
+const input = "w-full bg-bg border border-border rounded-xl px-3 py-2.5 text-sm font-body text-navy focus:outline-hidden focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
 const EMPTY = { kind: "disbursement", title: "", description: "", amountInr: "", payee: "", applicationId: "" };
 const ACTIONS: { a: FinAction; label: string; cls: string }[] = [
   { a: "verify", label: "Verify", cls: "bg-brand text-white" }, { a: "approve", label: "Approve", cls: "bg-brand text-white" },

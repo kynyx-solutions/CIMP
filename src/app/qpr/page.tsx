@@ -224,7 +224,7 @@ function Office({ form }: { form: FormDef }) {
               {form.fields.map((f) => (
                 <div key={f.key}>
                   <dt className="text-[11px] text-muted font-body">{f.label}</dt>
-                  <dd className="text-sm text-navy font-body whitespace-pre-line break-words">{displayValue(open.report!.answers?.[f.key]) || <span className="text-faint">Not answered</span>}</dd>
+                  <dd className="text-sm text-navy font-body whitespace-pre-line wrap-break-word">{displayValue(open.report!.answers?.[f.key]) || <span className="text-faint">Not answered</span>}</dd>
                 </div>
               ))}
             </dl>

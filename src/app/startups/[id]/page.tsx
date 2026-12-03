@@ -77,9 +77,9 @@ export default async function StartupProfile(props: { params: Promise<{ id: stri
           <div className="flex flex-col sm:flex-row sm:items-center gap-5">
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/api/documents/${logo}`} alt={`${s.startupName} logo`} className="w-24 h-24 rounded-2xl object-contain bg-white border border-border p-2 flex-shrink-0" />
+              <img src={`/api/documents/${logo}`} alt={`${s.startupName} logo`} className="w-24 h-24 rounded-2xl object-contain bg-white border border-border p-2 shrink-0" />
             ) : (
-              <div className="w-24 h-24 rounded-2xl bg-leaf-50 border border-leaf-200 flex items-center justify-center font-display text-4xl font-bold text-brand flex-shrink-0" aria-hidden="true">
+              <div className="w-24 h-24 rounded-2xl bg-leaf-50 border border-leaf-200 flex items-center justify-center font-display text-4xl font-bold text-brand shrink-0" aria-hidden="true">
                 {s.startupName.charAt(0)}
               </div>
             )}
@@ -89,7 +89,7 @@ export default async function StartupProfile(props: { params: Promise<{ id: stri
                 <span className="text-xs font-mono text-leaf-800 bg-leaf-50 border border-leaf-200 px-2 py-0.5 rounded-full">CIMP-BIIF incubatee</span>
                 {s.isFastTracked && <span className="text-xs font-mono text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">Fast-tracked</span>}
               </div>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-navy break-words">{s.startupName}</h1>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-navy wrap-break-word">{s.startupName}</h1>
               {place && <p className="text-muted text-sm font-body mt-1">📍 {place}</p>}
             </div>
           </div>
@@ -118,7 +118,7 @@ export default async function StartupProfile(props: { params: Promise<{ id: stri
             {facts.map((f) => (
               <div key={f.k}>
                 <dt className="text-[11px] font-mono text-muted uppercase tracking-wider">{f.k}</dt>
-                <dd className="font-body text-navy font-semibold mt-0.5 break-words">{f.v}</dd>
+                <dd className="font-body text-navy font-semibold mt-0.5 wrap-break-word">{f.v}</dd>
               </div>
             ))}
           </dl>
@@ -153,7 +153,7 @@ function PortfolioProfile({ p }: { p: Portfolio }) {
             <Link href="/startups" className="hover:text-brand">Startup directory</Link> <span aria-hidden="true">/</span> {p.name}
           </nav>
           <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-            <div className="w-24 h-24 rounded-2xl bg-leaf-50 border border-leaf-200 flex items-center justify-center font-display text-4xl font-bold text-brand flex-shrink-0" aria-hidden="true">
+            <div className="w-24 h-24 rounded-2xl bg-leaf-50 border border-leaf-200 flex items-center justify-center font-display text-4xl font-bold text-brand shrink-0" aria-hidden="true">
               {p.name.charAt(0)}
             </div>
             <div className="min-w-0">
@@ -161,7 +161,7 @@ function PortfolioProfile({ p }: { p: Portfolio }) {
                 <span className="text-xs font-mono text-brand bg-leaf-50 border border-leaf-100 px-2 py-0.5 rounded-full">{p.sector}</span>
                 <span className="text-xs font-mono text-leaf-800 bg-leaf-50 border border-leaf-200 px-2 py-0.5 rounded-full">CIMP-BIIF incubatee</span>
               </div>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-navy break-words">{p.name}</h1>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-navy wrap-break-word">{p.name}</h1>
             </div>
           </div>
         </div>
@@ -177,7 +177,7 @@ function PortfolioProfile({ p }: { p: Portfolio }) {
               <ul className="mt-3 space-y-2">
                 {p.sdgs.map((n) => (
                   <li key={n} className="flex items-center gap-3 font-body text-secondary">
-                    <span className="text-xs font-mono text-navy bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full flex-shrink-0">SDG {n}</span>
+                    <span className="text-xs font-mono text-navy bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full shrink-0">SDG {n}</span>
                     {SDG_GOALS[n]}
                   </li>
                 ))}
@@ -197,7 +197,7 @@ function PortfolioProfile({ p }: { p: Portfolio }) {
             {facts.map((f) => (
               <div key={f.k}>
                 <dt className="text-[11px] font-mono text-muted uppercase tracking-wider">{f.k}</dt>
-                <dd className="font-body text-navy font-semibold mt-0.5 break-words">{f.v}</dd>
+                <dd className="font-body text-navy font-semibold mt-0.5 wrap-break-word">{f.v}</dd>
               </div>
             ))}
           </dl>

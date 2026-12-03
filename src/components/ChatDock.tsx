@@ -118,7 +118,7 @@ export default function ChatDock({ role }: { role: string }) {
       {/* Launcher */}
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="chat-dock"
         aria-label={open ? "Close chat" : `Open chat${unread ? ` (${unread} unread)` : ""}`}
-        className={`fixed bottom-5 right-5 z-[55] w-14 h-14 rounded-full bg-gradient-to-br from-leaf-600 to-navy text-white shadow-card-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${open ? "max-sm:hidden" : ""}`}>
+        className={`fixed bottom-5 right-5 z-55 w-14 h-14 rounded-full bg-linear-to-br from-leaf-600 to-navy text-white shadow-card-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${open ? "max-sm:hidden" : ""}`}>
         <span className={`transition-transform duration-300 ${open ? "rotate-90" : ""}`}><Svg d={open ? P.close : P.chat} className="w-6 h-6" /></span>
         {!open && unread > 0 && (
           <span className="absolute -top-1 -right-1 flex">
@@ -131,8 +131,8 @@ export default function ChatDock({ role }: { role: string }) {
       {/* Panel */}
       {open && (
         <section id="chat-dock" role="dialog" aria-label="Chat"
-          className="chat-in fixed z-[56] bottom-24 right-5 max-sm:inset-0 max-sm:bottom-0 max-sm:right-0 w-[380px] max-sm:w-full h-[560px] max-h-[calc(100vh-7rem)] max-sm:max-h-none max-sm:h-full bg-white sm:rounded-2xl shadow-card-lg border border-border flex flex-col overflow-hidden">
-          <header className="flex items-center gap-2 px-4 h-14 flex-shrink-0 bg-gradient-to-r from-leaf-600 to-navy text-white">
+          className="chat-in fixed z-56 bottom-24 right-5 max-sm:inset-0 max-sm:bottom-0 max-sm:right-0 w-[380px] max-sm:w-full h-[560px] max-h-[calc(100vh-7rem)] max-sm:max-h-none max-sm:h-full bg-white sm:rounded-2xl shadow-card-lg border border-border flex flex-col overflow-hidden">
+          <header className="flex items-center gap-2 px-4 h-14 shrink-0 bg-linear-to-r from-leaf-600 to-navy text-white">
             {active ? (
               <>
                 <button onClick={() => { setActive(null); setMsgs([]); setError(""); }} aria-label="Back to conversations" className="p-1.5 -ml-1.5 rounded-lg hover:bg-white/15"><Svg d={P.back} /></button>
@@ -150,17 +150,17 @@ export default function ChatDock({ role }: { role: string }) {
 
           {!active ? (
             <>
-              <div className="p-3 border-b border-border flex-shrink-0">
+              <div className="p-3 border-b border-border shrink-0">
                 <label className="relative block">
                   <span className="sr-only">Search conversations</span>
                   <Svg d={P.search} className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
                   <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search conversations"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-bg text-sm font-body text-navy placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-brand-2" />
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-bg text-sm font-body text-navy placeholder:text-faint focus:outline-hidden focus:ring-2 focus:ring-brand-2" />
                 </label>
               </div>
               <div className="flex-1 overflow-y-auto">
-                <button onClick={() => setActive(AI_THREAD)} className="group w-[calc(100%-1.5rem)] mx-3 mt-3 flex items-center gap-3 px-3 py-3 rounded-xl text-left bg-gradient-to-r from-leaf-50 to-saffron-50 border border-leaf-100 hover:border-brand transition-colors">
-                  <span className="ai-orb w-10 h-10 rounded-xl bg-gradient-to-br from-brand-2 to-leaf-700 text-white flex items-center justify-center text-lg flex-shrink-0" aria-hidden="true">✦</span>
+                <button onClick={() => setActive(AI_THREAD)} className="group w-[calc(100%-1.5rem)] mx-3 mt-3 flex items-center gap-3 px-3 py-3 rounded-xl text-left bg-linear-to-r from-leaf-50 to-saffron-50 border border-leaf-100 hover:border-brand transition-colors">
+                  <span className="ai-orb w-10 h-10 rounded-xl bg-linear-to-br from-brand-2 to-leaf-700 text-white flex items-center justify-center text-lg shrink-0" aria-hidden="true">✦</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-bold text-navy">AI assistant</span>
                     <span className="block text-xs text-muted truncate">Ask or talk: status, tasks, startups, how-to</span>
@@ -178,15 +178,15 @@ export default function ChatDock({ role }: { role: string }) {
                       {shown.filter((t) => t.group === g).map((t) => (
                         <li key={t.type + t.id}>
                           <button onClick={() => { setActive(t); setMsgs([]); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-bg focus-visible:bg-bg transition-colors">
-                            <span className={`w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-sm flex-shrink-0 ${t.type === "team" ? "bg-saffron-50 text-saffron-600" : "bg-leaf-50 text-brand"}`} aria-hidden="true">{initials(t.title)}</span>
+                            <span className={`w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-sm shrink-0 ${t.type === "team" ? "bg-saffron-50 text-saffron-600" : "bg-leaf-50 text-brand"}`} aria-hidden="true">{initials(t.title)}</span>
                             <span className="min-w-0 flex-1">
                               <span className="flex items-baseline justify-between gap-2">
                                 <span className={`text-sm truncate ${t.unread ? "font-bold text-navy" : "font-semibold text-navy"}`}>{t.title}</span>
-                                <span className="text-[10px] text-faint flex-shrink-0">{ago(t.lastAt)}</span>
+                                <span className="text-[10px] text-faint shrink-0">{ago(t.lastAt)}</span>
                               </span>
                               <span className="flex items-center justify-between gap-2">
                                 <span className={`text-xs truncate ${t.unread ? "text-navy" : "text-muted"}`}>{t.lastText ?? t.subtitle}</span>
-                                {t.unread > 0 && <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-saffron-500 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">{t.unread}</span>}
+                                {t.unread > 0 && <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-saffron-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0">{t.unread}</span>}
                               </span>
                             </span>
                           </button>
@@ -210,7 +210,7 @@ export default function ChatDock({ role }: { role: string }) {
                     <div key={m._id} className={`flex ${m.mine ? "justify-end" : "justify-start"} chat-msg`}>
                       <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm shadow-card ${m.mine ? "bg-brand text-white rounded-br-md" : "bg-white text-navy rounded-bl-md"}`}>
                         {showName && <p className="text-[11px] font-semibold text-brand mb-0.5">{m.senderName.replace(/^Sample \w+:\s*/, "")} <span className="font-normal text-muted">· {ROLE_LABELS[m.senderRole] ?? m.senderRole}</span></p>}
-                        <p className="whitespace-pre-wrap break-words">{m.content}</p>
+                        <p className="whitespace-pre-wrap wrap-break-word">{m.content}</p>
                         <p className={`text-[10px] mt-0.5 text-right ${m.mine ? "text-white/70" : "text-faint"}`}>{time(m.createdAt)}</p>
                       </div>
                     </div>
@@ -220,18 +220,18 @@ export default function ChatDock({ role }: { role: string }) {
               </div>
               {error && <p role="alert" className="px-4 py-2 text-xs text-red-700 bg-red-50 border-t border-red-100">{error}</p>}
               {meta.canPost ? (
-                <form onSubmit={send} className="flex items-end gap-2 p-3 border-t border-border flex-shrink-0">
+                <form onSubmit={send} className="flex items-end gap-2 p-3 border-t border-border shrink-0">
                   <label className="flex-1">
                     <span className="sr-only">Message</span>
                     <textarea ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} rows={1} maxLength={2000}
                       onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                      placeholder="Write a message…" className="w-full resize-none max-h-28 px-3.5 py-2.5 rounded-xl bg-bg text-sm font-body text-navy placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-brand-2" />
+                      placeholder="Write a message…" className="w-full resize-none max-h-28 px-3.5 py-2.5 rounded-xl bg-bg text-sm font-body text-navy placeholder:text-faint focus:outline-hidden focus:ring-2 focus:ring-brand-2" />
                   </label>
                   <button type="submit" disabled={!input.trim() || sending} aria-label="Send"
-                    className="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center hover:opacity-90 disabled:opacity-40 transition-opacity flex-shrink-0"><Svg d={P.send} className="w-4 h-4" /></button>
+                    className="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center hover:opacity-90 disabled:opacity-40 transition-opacity shrink-0"><Svg d={P.send} className="w-4 h-4" /></button>
                 </form>
               ) : (
-                <p className="p-3 border-t border-border text-xs text-center text-muted flex-shrink-0">{meta.notice ?? "You can read this conversation but not reply."}</p>
+                <p className="p-3 border-t border-border text-xs text-center text-muted shrink-0">{meta.notice ?? "You can read this conversation but not reply."}</p>
               )}
             </>
           )}

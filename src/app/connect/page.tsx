@@ -73,7 +73,7 @@ export default function ConnectPage() {
       <Toast msg={msg} />
 
       {modal && (
-        <div className="fixed inset-0 z-50 bg-navy/30 backdrop-blur-sm flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="req-title">
+        <div className="fixed inset-0 z-50 bg-navy/30 backdrop-blur-xs flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="req-title">
           <div className="bg-white border border-border rounded-2xl p-6 w-full max-w-md shadow-card-lg">
             <h2 id="req-title" className="font-display text-xl font-bold text-navy">Request a connection</h2>
             <p className="text-sm text-muted font-body mt-1">{modal.user.name} · {modal.headline}</p>

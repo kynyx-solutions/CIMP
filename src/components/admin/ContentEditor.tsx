@@ -73,10 +73,10 @@ function ShapeEditor({ template, value, onChange, label, disabled, path = "", ch
               <ShapeEditor template={itemTpl} value={item} onChange={(v) => set(i, v)} label={typeof itemTpl === "object" ? `Item ${i + 1}` : `${i + 1}`} disabled={disabled} />
             </div>
             {!disabled && (
-              <div className="flex flex-col gap-1 flex-shrink-0 pt-5">
-                <button type="button" onClick={() => swap(i, i - 1)} disabled={i === 0} aria-label="Move up" className="w-7 h-7 rounded border border-border text-xs bg-white disabled:opacity-30">↑</button>
-                <button type="button" onClick={() => swap(i, i + 1)} disabled={i === list.length - 1} aria-label="Move down" className="w-7 h-7 rounded border border-border text-xs bg-white disabled:opacity-30">↓</button>
-                <button type="button" onClick={() => onChange(list.filter((_, j) => j !== i))} aria-label="Remove" className="w-7 h-7 rounded border border-red-200 text-red-700 text-xs bg-white">✕</button>
+              <div className="flex flex-col gap-1 shrink-0 pt-5">
+                <button type="button" onClick={() => swap(i, i - 1)} disabled={i === 0} aria-label="Move up" className="w-7 h-7 rounded-sm border border-border text-xs bg-white disabled:opacity-30">↑</button>
+                <button type="button" onClick={() => swap(i, i + 1)} disabled={i === list.length - 1} aria-label="Move down" className="w-7 h-7 rounded-sm border border-border text-xs bg-white disabled:opacity-30">↓</button>
+                <button type="button" onClick={() => onChange(list.filter((_, j) => j !== i))} aria-label="Remove" className="w-7 h-7 rounded-sm border border-red-200 text-red-700 text-xs bg-white">✕</button>
               </div>
             )}
           </div>

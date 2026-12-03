@@ -113,7 +113,7 @@ function Inbox() {
 
         <div className="flex gap-6 h-[calc(100vh-220px)] min-h-[480px]">
           {/* Conversation list (hidden on mobile while a chat is open) */}
-          <aside className={`${active ? 'hidden md:flex' : 'flex'} w-full md:w-80 flex-shrink-0 bg-white border border-border rounded-2xl shadow-card overflow-hidden flex-col`}>
+          <aside className={`${active ? 'hidden md:flex' : 'flex'} w-full md:w-80 shrink-0 bg-white border border-border rounded-2xl shadow-card overflow-hidden flex-col`}>
             <div className="flex-1 overflow-y-auto">
               {threads === null ? (
                 <div className="flex justify-center py-10"><div className="w-5 h-5 border-2 border-brand border-t-transparent rounded-full animate-spin" /></div>
@@ -131,11 +131,11 @@ function Inbox() {
                         className={`w-full px-4 py-3.5 text-left border-b border-border/60 hover:bg-bg transition-colors ${sel ? 'bg-leaf-50 border-l-2 border-l-brand' : ''}`}>
                         <div className="flex items-center justify-between gap-2">
                           <p className={`text-sm font-body truncate ${t.unread ? 'font-bold' : 'font-semibold'} ${sel ? 'text-brand' : 'text-navy'}`}>{t.title}</p>
-                          {t.lastAt && <span className="text-[10px] font-mono text-muted flex-shrink-0">{timeLabel(t.lastAt)}</span>}
+                          {t.lastAt && <span className="text-[10px] font-mono text-muted shrink-0">{timeLabel(t.lastAt)}</span>}
                         </div>
                         <div className="flex items-center justify-between gap-2 mt-0.5">
                           <p className="text-xs text-muted font-body truncate">{t.lastText ?? t.subtitle}</p>
-                          {t.unread > 0 && <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0" aria-label={`${t.unread} unread`}>{t.unread}</span>}
+                          {t.unread > 0 && <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-white text-[10px] font-bold flex items-center justify-center shrink-0" aria-label={`${t.unread} unread`}>{t.unread}</span>}
                         </div>
                         {t.stage && <div className="mt-1.5"><StageBadge stage={t.stage} /></div>}
                       </button>
@@ -177,7 +177,7 @@ function Inbox() {
                         <p className={`text-xs font-semibold mb-1 font-body ${m.mine ? 'text-leaf-100' : 'text-muted'}`}>
                           {m.mine ? 'You' : m.senderName} · {ROLE_LABELS[m.senderRole as keyof typeof ROLE_LABELS] ?? m.senderRole}
                         </p>
-                        <p className="text-sm font-body leading-relaxed whitespace-pre-line break-words">{m.content}</p>
+                        <p className="text-sm font-body leading-relaxed whitespace-pre-line wrap-break-word">{m.content}</p>
                       </div>
                       <p className="text-[10px] text-faint font-mono mt-1 px-1">{timeLabel(m.createdAt)}</p>
                     </div>
@@ -194,9 +194,9 @@ function Inbox() {
                       <textarea id="chat-input" value={input} onChange={e => setInput(e.target.value)} maxLength={2000}
                         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
                         rows={1} placeholder="Type a message (Enter to send, Shift+Enter for a new line)"
-                        className="flex-1 bg-bg border border-border rounded-xl px-4 py-3 text-sm font-body text-navy resize-none placeholder:text-faint focus:outline-none focus:border-leaf-400 focus:ring-2 focus:ring-leaf-100" />
+                        className="flex-1 bg-bg border border-border rounded-xl px-4 py-3 text-sm font-body text-navy resize-none placeholder:text-faint focus:outline-hidden focus:border-leaf-400 focus:ring-2 focus:ring-leaf-100" />
                       <button onClick={send} disabled={sending || !input.trim()} aria-label="Send message"
-                        className="w-11 h-11 rounded-xl flex items-center justify-center text-white bg-brand disabled:opacity-40 hover:opacity-90 transition-all flex-shrink-0">
+                        className="w-11 h-11 rounded-xl flex items-center justify-center text-white bg-brand disabled:opacity-40 hover:opacity-90 transition-all shrink-0">
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                         </svg>

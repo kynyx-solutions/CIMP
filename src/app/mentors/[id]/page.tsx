@@ -56,14 +56,14 @@ export default async function MentorProfilePage(props: { params: Promise<{ id: s
             <Link href="/mentors" className="hover:text-brand">Mentors &amp; investors</Link> <span aria-hidden="true">/</span> {m.user.name}
           </nav>
           <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-            <div className="w-24 h-24 rounded-full bg-leaf-50 border-2 border-leaf-200 flex items-center justify-center font-display text-4xl font-bold text-brand flex-shrink-0" aria-hidden="true">
+            <div className="w-24 h-24 rounded-full bg-leaf-50 border-2 border-leaf-200 flex items-center justify-center font-display text-4xl font-bold text-brand shrink-0" aria-hidden="true">
               {m.user.name.replace(/^.*:\s*/, "").replace(/^(Dr\.|Prof\.)\s*/, "").charAt(0)}
             </div>
             <div className="min-w-0">
               <span className={`inline-block text-xs font-mono px-2 py-0.5 rounded-full border mb-2 ${investor ? "text-saffron-600 bg-saffron-50 border-saffron-100" : "text-brand bg-leaf-50 border-leaf-200"}`}>
                 {investor ? "Mentor & Investor" : "Mentor"}
               </span>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-navy break-words">{m.user.name}</h1>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-navy wrap-break-word">{m.user.name}</h1>
               <p className="text-secondary font-body mt-1">
                 {m.headline}{organisation ? `, ${organisation}` : ""}
                 {years != null && <span className="text-muted"> · {years} years&apos; experience</span>}
@@ -87,7 +87,7 @@ export default async function MentorProfilePage(props: { params: Promise<{ id: s
             {extra.map(({ f, v }) => (
               <section key={f.key}>
                 <h2 className="text-xs font-mono text-muted uppercase tracking-wider mt-8">{f.label}</h2>
-                <p className="font-body text-secondary leading-relaxed mt-3 whitespace-pre-line break-words">{v}</p>
+                <p className="font-body text-secondary leading-relaxed mt-3 whitespace-pre-line wrap-break-word">{v}</p>
               </section>
             ))}
           </article>

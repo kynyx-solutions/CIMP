@@ -60,7 +60,7 @@ const TWINKLES: Twinkle[] = (() => {
 
 export default function FireflyField() {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden [container-type:size]" aria-hidden="true">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden @container-size" aria-hidden="true">
       {/* Fountain: origin at the canopy centre (≈34% from the top of the hero) */}
       {BURSTS.map((b, i) => (
         <span key={`b${i}`} className="ff-x absolute"

@@ -85,7 +85,7 @@ export default async function HowToApplyPage() {
             <ul className="mt-5 space-y-3">
               {APPLY_GUIDE.tips.map((t, i) => (
                 <li key={t} className="flex gap-3 font-body text-secondary">
-                  <span className="w-6 h-6 rounded-full bg-leaf-50 border border-leaf-100 text-brand text-xs font-mono flex items-center justify-center flex-shrink-0">{i + 1}</span>{t}
+                  <span className="w-6 h-6 rounded-full bg-leaf-50 border border-leaf-100 text-brand text-xs font-mono flex items-center justify-center shrink-0">{i + 1}</span>{t}
                 </li>
               ))}
             </ul>

@@ -43,7 +43,7 @@ export default async function HomePage() {
       <PublicHeader />
 
       {/* ═══ HERO: bodhi tree as a full background animation, content centred ═══ */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-leaf-50 via-white to-leaf-50/60">
+      <section className="relative overflow-hidden bg-linear-to-b from-leaf-50 via-white to-leaf-50/60">
         {/* Bodhi tree centred in the hero background. The SVG scales to fit this box
             (preserveAspectRatio "meet"), so on every screen size it stays whole and centred.
             Bottom padding (56px) equals the Open calls card overlap (-mt-14), so roots are never hidden. */}
@@ -55,7 +55,7 @@ export default async function HomePage() {
         <FireflyField />
 
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-36 md:pt-24 md:pb-44 text-center">
-          <p className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-leaf-200 text-brand text-xs font-mono tracking-[0.15em] uppercase font-semibold mb-7 backdrop-blur">
+          <p className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-leaf-200 text-brand text-xs font-mono tracking-[0.15em] uppercase font-semibold mb-7 backdrop-blur-sm">
             <span className="relative flex w-2 h-2" aria-hidden="true">
               <span className="hero-ping absolute inline-flex w-full h-full rounded-full bg-brand" />
               <span className="relative inline-flex w-2 h-2 rounded-full bg-brand" />
@@ -80,7 +80,7 @@ export default async function HomePage() {
             <Link href="/register" className="group w-full sm:w-auto px-8 py-3.5 rounded-full text-white font-semibold font-body tracking-wide bg-brand hover:bg-leaf-800 transition inline-flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(63,122,22,0.3)]">
               Apply for Incubation <span className="group-hover:translate-x-0.5 transition-transform"><Arrow /></span>
             </Link>
-            <Link href="/programs" className="w-full sm:w-auto px-8 py-3.5 rounded-full border border-border bg-white/90 text-navy font-body font-medium hover:border-brand hover:text-brand transition backdrop-blur">
+            <Link href="/programs" className="w-full sm:w-auto px-8 py-3.5 rounded-full border border-border bg-white/90 text-navy font-body font-medium hover:border-brand hover:text-brand transition backdrop-blur-sm">
               Explore programs
             </Link>
           </div>
@@ -169,7 +169,7 @@ export default async function HomePage() {
             <ol className="relative border-l-2 border-leaf-100 ml-3 space-y-8">
               {APPLY_STEPS.map((s, i) => (
                 <li key={s.title} className="pl-8 relative">
-                  <span className="absolute -left-[17px] top-0 w-8 h-8 rounded-full bg-brand text-white font-mono text-sm font-bold flex items-center justify-center">{i + 1}</span>
+                  <span className="absolute left-[-17px] top-0 w-8 h-8 rounded-full bg-brand text-white font-mono text-sm font-bold flex items-center justify-center">{i + 1}</span>
                   <h3 className="font-body font-semibold text-navy">{s.title}</h3>
                   <p className="text-sm text-secondary font-body mt-1">{s.desc}</p>
                 </li>

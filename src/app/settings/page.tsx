@@ -7,7 +7,7 @@ import Navbar from "@/components/Navbar";
 
 type Account = { email: string; role: string; hasPassword: boolean; isStaff: boolean; consentAt: string | null };
 
-const inputCls = "w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-navy font-body text-sm focus:outline-none focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
+const inputCls = "w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-navy font-body text-sm focus:outline-hidden focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
 
 export default function SettingsPage() {
   const router = useRouter();

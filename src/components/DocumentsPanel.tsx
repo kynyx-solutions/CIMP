@@ -88,7 +88,7 @@ export default function DocumentsPanel({
                 </div>
                 {doc && def.kind === "logo" && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/api/documents/${doc._id}`} alt="" className="w-10 h-10 rounded-lg object-contain bg-white border border-border flex-shrink-0" />
+                  <img src={`/api/documents/${doc._id}`} alt="" className="w-10 h-10 rounded-lg object-contain bg-white border border-border shrink-0" />
                 )}
               </div>
               {canEdit && !compact && (

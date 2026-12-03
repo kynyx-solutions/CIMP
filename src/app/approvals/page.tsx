@@ -186,7 +186,7 @@ export default function ApprovalsPage() {
 
       {/* Reject/Note Modal */}
       {modal && (
-        <div className="fixed inset-0 z-50 bg-navy/20 backdrop-blur-sm flex items-center justify-center px-4">
+        <div className="fixed inset-0 z-50 bg-navy/20 backdrop-blur-xs flex items-center justify-center px-4">
           <div className="bg-white border border-border rounded-2xl p-6 w-full max-w-md shadow-card-lg">
             <h3 className="font-display text-xl font-bold text-navy mb-1">
               {modal.type === 'reject' ? 'Reject Application' : modal.type === 'send_back' ? 'Send back for changes' : STAGES[modal.app.stage as Stage]?.actionLabel}
@@ -196,7 +196,7 @@ export default function ApprovalsPage() {
             </p>
             <textarea rows={3} value={inputText} onChange={e => setInputText(e.target.value)}
               placeholder={modal.type === 'reject' ? 'Reason for rejection (required, shown to applicant)...' : modal.type === 'send_back' ? 'What should the applicant change? (required, shown to applicant)...' : 'Remarks (recorded in the approval trail)...'}
-              className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-navy font-body text-sm focus:outline-none resize-none mb-4"
+              className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-navy font-body text-sm focus:outline-hidden resize-none mb-4"
               onFocus={e => { e.target.style.borderColor='#6FAE2E'; e.target.style.boxShadow='0 0 0 3px rgba(111,174,46,0.12)'; }}
               onBlur={e => { e.target.style.borderColor=''; e.target.style.boxShadow=''; }} />
             {modal.type === 'advance' && STAGES[modal.app.stage as Stage]?.needsSignature && (
@@ -205,7 +205,7 @@ export default function ApprovalsPage() {
                 <SignaturePad key={modal.app._id} onChange={setSignatureImage} label={`Sign as ${user.name}`} />
                 <label className="block text-xs font-body font-semibold text-navy mt-3 mb-1.5" htmlFor="sig-name">Type your full name</label>
                 <input id="sig-name" value={signature} onChange={e => setSignature(e.target.value)} placeholder={user.name}
-                  className="w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-navy text-sm focus:outline-none" />
+                  className="w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-navy text-sm focus:outline-hidden" />
                 <p className="text-[11px] text-muted font-body mt-1">The drawn signature and your name are recorded with your account, the date and time, and appear on the signed PDF. Legally valid eSign (Aadhaar / DSC) is a separate decision for CIMP.</p>
               </div>
             )}
@@ -244,7 +244,7 @@ export default function ApprovalsPage() {
         {/* Search + Filters */}
         <input type="search" value={search} onChange={e => setSearch(e.target.value)}
           placeholder="Search by startup, founder, industry or city…" aria-label="Search applications"
-          className="w-full sm:w-96 mb-3 bg-white border border-border rounded-xl px-4 py-2.5 text-sm font-body text-navy focus:outline-none focus:border-brand-2 placeholder:text-faint" />
+          className="w-full sm:w-96 mb-3 bg-white border border-border rounded-xl px-4 py-2.5 text-sm font-body text-navy focus:outline-hidden focus:border-brand-2 placeholder:text-faint" />
         <div className="flex gap-2 mb-6 flex-wrap">
           {[{k:'all',l:'All'},...(APPROVAL_RANK[user.role]?[{k:'queue',l:'📥 My Queue'}]:[]),{k:'pending',l:'Pending'},{k:'approved',l:'Approved'},{k:'rejected',l:'Rejected'},
             ...(isCEO?[{k:'fasttracked',l:'⚡ Fast-Tracked'}]:[]),
@@ -306,7 +306,7 @@ export default function ApprovalsPage() {
                   </div>
 
                   {/* Actions (role- and stage-aware) */}
-                  <div className="flex-shrink-0 flex flex-col gap-2 min-w-[170px]" onClick={e => e.stopPropagation()}>
+                  <div className="shrink-0 flex flex-col gap-2 min-w-[170px]" onClick={e => e.stopPropagation()}>
                     {canAct(user.role, app.stage, 'advance') && (
                       <button onClick={() => setModal({ type: 'advance', app })} disabled={!!actionLoading}
                         className="px-4 py-2 text-white text-xs font-semibold rounded-lg hover:opacity-90 transition-all font-body"
@@ -344,7 +344,7 @@ export default function ApprovalsPage() {
 
           {/* Side panel */}
           {sideApp && (
-            <div className="w-80 flex-shrink-0 bg-white border border-border rounded-2xl shadow-card-lg sticky top-20 overflow-hidden">
+            <div className="w-80 shrink-0 bg-white border border-border rounded-2xl shadow-card-lg sticky top-20 overflow-hidden">
               <div className="flex items-center justify-between p-4 border-b border-border">
                 <div>
                   <h3 className="font-body font-semibold text-navy text-sm truncate">{sideApp.startupName}</h3>
@@ -408,7 +408,7 @@ export default function ApprovalsPage() {
                               return (
                                 <div key={f.key}>
                                   <dt className="text-[11px] text-muted font-body">{f.label}{!f.core && <span className="ml-1 text-[9px] font-mono text-faint">custom</span>}</dt>
-                                  <dd className="text-xs text-navy font-body whitespace-pre-line break-words">
+                                  <dd className="text-xs text-navy font-body whitespace-pre-line wrap-break-word">
                                     {!v ? <span className="text-faint">Not provided</span>
                                       : f.type === 'url' && /^https?:\/\//.test(v)
                                         ? <a href={v} target="_blank" rel="noopener noreferrer" className="text-brand underline">{v}</a>
@@ -463,7 +463,7 @@ export default function ApprovalsPage() {
                         {activities.map((act, i) => (
                           <div key={act._id} className="flex gap-3">
                             <div className="flex flex-col items-center">
-                              <div className="w-6 h-6 rounded-full bg-leaf-50 border border-leaf-200 flex items-center justify-center text-xs flex-shrink-0">
+                              <div className="w-6 h-6 rounded-full bg-leaf-50 border border-leaf-200 flex items-center justify-center text-xs shrink-0">
                                 {ROLE_ICONS[act.actorRole] ?? '•'}
                               </div>
                               {i < activities.length-1 && <div className="w-px flex-1 bg-border mt-1 min-h-[12px]" />}
@@ -500,7 +500,7 @@ export default function ApprovalsPage() {
                       <input value={msgInput} onChange={e => setMsgInput(e.target.value)}
                         onKeyDown={e => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }}}
                         placeholder="Type a message..." disabled={msgLoading}
-                        className="flex-1 bg-bg border border-border rounded-lg px-3 py-2 text-xs font-body text-navy focus:outline-none placeholder:text-faint"
+                        className="flex-1 bg-bg border border-border rounded-lg px-3 py-2 text-xs font-body text-navy focus:outline-hidden placeholder:text-faint"
                         onFocus={e=>{e.target.style.borderColor='#6FAE2E';}} onBlur={e=>{e.target.style.borderColor='';}} />
                       <button onClick={sendMessage} disabled={msgLoading || !msgInput.trim()}
                         className="w-8 h-8 rounded-lg flex items-center justify-center text-white disabled:opacity-50 transition-all hover:opacity-90"

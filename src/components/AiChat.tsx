@@ -132,7 +132,7 @@ export default function AiChat({ role }: { role: string }) {
         {status && !status.available && <p role="alert" className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{status.reason}</p>}
         {turns.length === 0 && (
           <div className="py-4 text-center">
-            <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-2 to-leaf-700 text-white flex items-center justify-center text-2xl shadow-card ai-orb" aria-hidden="true">✦</div>
+            <div className="mx-auto w-14 h-14 rounded-2xl bg-linear-to-br from-brand-2 to-leaf-700 text-white flex items-center justify-center text-2xl shadow-card ai-orb" aria-hidden="true">✦</div>
             <p className="mt-3 text-sm font-semibold text-navy">Ask me about the portal or your work</p>
             <p className="text-xs text-muted mt-1">Type, or tap the mic and speak in English or Hindi.</p>
             <div className="mt-4 flex flex-col gap-2">
@@ -145,7 +145,7 @@ export default function AiChat({ role }: { role: string }) {
         )}
         {turns.map((t, i) => (
           <div key={i} className={`flex ${t.role === "user" ? "justify-end" : "justify-start"} chat-msg`}>
-            <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm shadow-card whitespace-pre-wrap break-words ${t.role === "user" ? "bg-brand text-white rounded-br-md" : "bg-white text-navy rounded-bl-md"}`}>
+            <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm shadow-card whitespace-pre-wrap wrap-break-word ${t.role === "user" ? "bg-brand text-white rounded-br-md" : "bg-white text-navy rounded-bl-md"}`}>
               {t.role === "assistant" && <p className="text-[11px] font-semibold text-brand mb-0.5">AI assistant</p>}
               {t.role === "assistant" ? <Rich text={t.content} /> : t.content}
               {t.role === "assistant" && canSpeak && (
@@ -167,7 +167,7 @@ export default function AiChat({ role }: { role: string }) {
         <div ref={endRef} />
       </div>
       {error && <p role="alert" className="px-4 py-2 text-xs text-red-700 bg-red-50 border-t border-red-100">{error}</p>}
-      <form onSubmit={(e) => { e.preventDefault(); ask(input); }} className="p-3 border-t border-border flex-shrink-0">
+      <form onSubmit={(e) => { e.preventDefault(); ask(input); }} className="p-3 border-t border-border shrink-0">
         <div className="flex items-center gap-2 mb-2 text-[11px] text-muted">
           {canTalk && (
             <span className="inline-flex rounded-lg bg-bg p-0.5" role="group" aria-label="Speaking language">
@@ -187,7 +187,7 @@ export default function AiChat({ role }: { role: string }) {
           {canTalk && (
             <button type="button" onClick={toggleMic} disabled={busy || status?.available === false} aria-pressed={listening}
               aria-label={listening ? "Stop listening" : "Talk to the assistant"}
-              className={`relative w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors disabled:opacity-40 ${listening ? "bg-saffron-500 text-white" : "bg-bg text-brand hover:bg-leaf-50"}`}>
+              className={`relative w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors disabled:opacity-40 ${listening ? "bg-saffron-500 text-white" : "bg-bg text-brand hover:bg-leaf-50"}`}>
               {listening && <span className="absolute inset-0 rounded-xl bg-saffron-500 opacity-60 hero-ping" aria-hidden="true" />}
               <Svg d={MIC} className="relative w-5 h-5" />
             </button>
@@ -197,10 +197,10 @@ export default function AiChat({ role }: { role: string }) {
             <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={1} maxLength={2000}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(input); } }}
               placeholder={listening ? "Listening…" : "Ask anything…"} disabled={status?.available === false}
-              className="w-full resize-none max-h-28 px-3.5 py-2.5 rounded-xl bg-bg text-sm font-body text-navy placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-brand-2 disabled:opacity-60" />
+              className="w-full resize-none max-h-28 px-3.5 py-2.5 rounded-xl bg-bg text-sm font-body text-navy placeholder:text-faint focus:outline-hidden focus:ring-2 focus:ring-brand-2 disabled:opacity-60" />
           </label>
           <button type="submit" disabled={!input.trim() || busy || status?.available === false} aria-label="Send"
-            className="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center hover:opacity-90 disabled:opacity-40 transition-opacity flex-shrink-0"><Svg d={SEND} /></button>
+            className="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center hover:opacity-90 disabled:opacity-40 transition-opacity shrink-0"><Svg d={SEND} /></button>
         </div>
         {turns.length > 0 && <button type="button" onClick={() => { setTurns([]); setError(""); }} className="mt-2 text-[11px] text-muted hover:text-brand">Start a new conversation</button>}
       </form>

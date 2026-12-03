@@ -12,7 +12,7 @@ const TONE = { warn: "bg-amber-50 text-amber-800 border-amber-200", good: "bg-le
 const Chip = ({ s }: { s: string }) => { const d = PROPOSAL_STATUS[s]; return <span className={`text-[11px] font-mono px-2 py-0.5 rounded-full border ${TONE[d?.tone ?? "muted"]}`}>{d?.label ?? s}</span>; };
 const when = (d: string) => new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const instrument = (v: string) => INSTRUMENTS.find((i) => i.value === v)?.label ?? v;
-const input = "w-full bg-bg border border-border rounded-xl px-3 py-2.5 text-sm font-body text-navy focus:outline-none focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
+const input = "w-full bg-bg border border-border rounded-xl px-3 py-2.5 text-sm font-body text-navy focus:outline-hidden focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
 
 export default function InvestPage() {
   const router = useRouter();

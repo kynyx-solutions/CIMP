@@ -91,7 +91,7 @@ export function LineChart({ labels, series, height = 260 }: { labels: string[]; 
         {labels.map((l, i) => (
           <rect key={l} x={x(i) - (W - L - R) / Math.max(1, labels.length - 1) / 2} y={T} width={(W - L - R) / Math.max(1, labels.length - 1)} height={H - T - B}
             fill="transparent" tabIndex={0} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
-            aria-label={`${l}: ${series.map((s) => `${s.name} ${s.values[i]}`).join(", ")}`} className="outline-none" />
+            aria-label={`${l}: ${series.map((s) => `${s.name} ${s.values[i]}`).join(", ")}`} className="outline-hidden" />
         ))}
       </svg>
       {hover !== null && (
@@ -135,7 +135,7 @@ export function Donut({ slices, center }: { slices: Slice[]; center: { value: st
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
           <span className="font-display text-3xl font-bold text-navy leading-none">{hover === null ? center.value : `${Math.round(arcs[active].frac * 100)}%`}</span>
-          <span className="text-xs text-muted mt-1 max-w-[7rem]">{hover === null ? center.label : arcs[active].label}</span>
+          <span className="text-xs text-muted mt-1 max-w-28">{hover === null ? center.label : arcs[active].label}</span>
         </div>
       </div>
       <p className="mt-5 text-xs text-muted font-body">Legend</p>
@@ -143,7 +143,7 @@ export function Donut({ slices, center }: { slices: Slice[]; center: { value: st
         {arcs.map((a, i) => {
           const row = (
             <>
-              <span className="w-3.5 h-3.5 rounded-sm flex-shrink-0" style={{ background: a.color }} aria-hidden="true" />
+              <span className="w-3.5 h-3.5 rounded-xs shrink-0" style={{ background: a.color }} aria-hidden="true" />
               <span className="flex-1 text-sm text-navy">{a.label} <span className="text-muted">({Math.round(a.frac * 100)}%)</span></span>
               <span className="font-bold text-navy tabular-nums">{fmt(a.value)}</span>
             </>
@@ -194,7 +194,7 @@ export function Bars({ bars, color = "#3F7A16", height = 230 }: { bars: Bar[]; c
               <span className={`h-7 flex items-center text-[10px] sm:text-[11px] truncate max-w-full ${hover === i ? "text-navy font-semibold" : "text-muted"}`}>{b.short}</span>
             </>
           );
-          const cls = "flex-1 h-full flex flex-col items-center outline-none";
+          const cls = "flex-1 h-full flex flex-col items-center outline-hidden";
           return (
             <li key={b.label} className="h-full flex-1 min-w-0" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
               {b.href
@@ -214,7 +214,7 @@ export function Carousel({ children, label }: { children: React.ReactNode; label
   const move = (dir: number) => track.current?.scrollBy({ left: dir * (track.current.clientWidth * 0.8), behavior: "smooth" });
   return (
     <div className="flex gap-4 items-center">
-      <ul ref={track} aria-label={label} className="flex-1 min-w-0 flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul ref={track} aria-label={label} className="flex-1 min-w-0 flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 scrollbar-none [&::-webkit-scrollbar]:hidden">
         {children}
       </ul>
       <div className="hidden sm:flex flex-col gap-3">

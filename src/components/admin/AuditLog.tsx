@@ -81,11 +81,11 @@ export default function AuditLog() {
             return (
               <li key={e._id} className="px-4 py-3">
                 <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
-                  <time dateTime={e.at} className="text-[11px] font-mono text-muted w-36 flex-shrink-0 pt-0.5">
+                  <time dateTime={e.at} className="text-[11px] font-mono text-muted w-36 shrink-0 pt-0.5">
                     {new Date(e.at).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                   </time>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-body text-navy break-words">{e.summary}</p>
+                    <p className="text-sm font-body text-navy wrap-break-word">{e.summary}</p>
                     <p className="text-[11px] font-mono text-muted mt-0.5">
                       {e.actorName} · {ROLE_LABELS[e.actorRole as keyof typeof ROLE_LABELS] ?? e.actorRole} · <span className="text-secondary">{e.action}</span>
                       {e.ip && <> · {e.ip}</>}
@@ -93,7 +93,7 @@ export default function AuditLog() {
                   </div>
                   {hasDiff && (
                     <button onClick={() => setOpen(expanded ? null : e._id)} aria-expanded={expanded}
-                      className="text-[11px] font-body font-semibold text-brand hover:underline flex-shrink-0">
+                      className="text-[11px] font-body font-semibold text-brand hover:underline shrink-0">
                       {expanded ? "Hide changes" : `${Object.keys(e.diff!).length} change${Object.keys(e.diff!).length > 1 ? "s" : ""}`}
                     </button>
                   )}
@@ -107,8 +107,8 @@ export default function AuditLog() {
                       {Object.entries(e.diff!).map(([k, v]) => (
                         <tr key={k} className="border-t border-border align-top">
                           <td className="px-3 py-2 font-mono text-secondary">{k}</td>
-                          <td className="px-3 py-2 text-red-800 bg-red-50/40 whitespace-pre-wrap break-words max-w-xs">{show(v.from)}</td>
-                          <td className="px-3 py-2 text-leaf-800 bg-leaf-50/40 whitespace-pre-wrap break-words max-w-xs">{show(v.to)}</td>
+                          <td className="px-3 py-2 text-red-800 bg-red-50/40 whitespace-pre-wrap wrap-break-word max-w-xs">{show(v.from)}</td>
+                          <td className="px-3 py-2 text-leaf-800 bg-leaf-50/40 whitespace-pre-wrap wrap-break-word max-w-xs">{show(v.to)}</td>
                         </tr>
                       ))}
                     </tbody>

@@ -76,7 +76,7 @@ export default function LoginPage() {
               onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
               className={`${inputCls} pr-16`} placeholder="Your password" />
             <button type="button" onClick={() => setShowPw((s) => !s)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-body font-semibold text-brand px-2 py-1 rounded hover:bg-leaf-50"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-body font-semibold text-brand px-2 py-1 rounded-sm hover:bg-leaf-50"
               aria-label={showPw ? "Hide password" : "Show password"}>
               {showPw ? "Hide" : "Show"}
             </button>

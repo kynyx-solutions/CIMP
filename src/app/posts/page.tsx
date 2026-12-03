@@ -10,7 +10,7 @@ import Toast, { useFlash } from "@/components/Toast";
 
 type Post = { _id: string; slug: string; title: string; excerpt: string; body: string; status: string; authorId: string; authorName: string; reviewNote: string | null; updatedAt: string; publishedAt: string | null };
 const TONE = { muted: "bg-slate-50 text-slate-600 border-slate-200", warn: "bg-amber-50 text-amber-800 border-amber-200", good: "bg-leaf-50 text-leaf-800 border-leaf-200", bad: "bg-red-50 text-red-700 border-red-200" };
-const input = "w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-sm font-body text-navy focus:outline-none focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
+const input = "w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-sm font-body text-navy focus:outline-hidden focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
 const EMPTY = { title: "", excerpt: "", body: "" };
 
 export default function PostsPage() {

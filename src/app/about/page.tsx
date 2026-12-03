@@ -41,7 +41,7 @@ export default async function AboutPage() {
             <ol className="relative border-l-2 border-leaf-100 ml-2 space-y-6">
               {ABOUT.story.map((s, i) => (
                 <li key={i} className="pl-6 relative">
-                  <span className="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-brand border-4 border-leaf-100" aria-hidden="true" />
+                  <span className="absolute left-[-9px] top-1.5 w-4 h-4 rounded-full bg-brand border-4 border-leaf-100" aria-hidden="true" />
                   <p className="font-body text-secondary leading-relaxed">{s}</p>
                 </li>
               ))}
@@ -106,7 +106,7 @@ export default async function AboutPage() {
                 <blockquote className="text-secondary font-body leading-relaxed -mt-4 flex-1">{m.message}</blockquote>
                 <figcaption className="mt-6 flex items-center gap-4 pt-5 border-t border-border">
                   <Image src={m.photo} alt={`Portrait of ${m.name}`} width={160} height={160}
-                    className="w-20 h-20 rounded-full object-cover object-top border-2 border-leaf-200 bg-white flex-shrink-0" />
+                    className="w-20 h-20 rounded-full object-cover object-top border-2 border-leaf-200 bg-white shrink-0" />
                   <div>
                     <p className="font-body font-bold text-navy">{m.name}</p>
                     <p className="text-xs text-muted font-mono">{m.role}</p>
@@ -158,7 +158,7 @@ export default async function AboutPage() {
           <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {SDGS.map((g, i) => (
               <li key={g} className="bg-white border border-border rounded-xl p-3 shadow-card flex items-start gap-2">
-                <span className="w-7 h-7 rounded-lg bg-brand text-white text-xs font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
+                <span className="w-7 h-7 rounded-lg bg-brand text-white text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</span>
                 <span className="text-sm font-body text-navy leading-snug">{g}</span>
               </li>
             ))}

@@ -85,7 +85,7 @@ export default function RegisterPage() {
 
         <label className="flex items-start gap-3 text-sm font-body text-secondary cursor-pointer">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required
-            className="mt-0.5 w-4 h-4 rounded border-border accent-[#3F7A16]" />
+            className="mt-0.5 w-4 h-4 rounded-sm border-border accent-[#3F7A16]" />
           <span>
             I agree to the <Link href="/terms" target="_blank" className="text-brand underline">Terms of Use</Link> and the{" "}
             <Link href="/privacy" target="_blank" className="text-brand underline">Privacy Policy</Link>, and consent to CIMP-BIIF

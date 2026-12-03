@@ -98,11 +98,11 @@ export default function FormBuilder({ canEdit }: { canEdit: boolean }) {
                     <h3 className="font-body font-bold text-navy truncate">{sec.title}</h3>
                     {canEdit ? (
                       <input value={sec.desc ?? ""} onChange={(e) => setSections((p) => p.map((s) => (s.title === sec.title ? { ...s, desc: e.target.value } : s)))}
-                        placeholder="Section description (optional)" aria-label={`Description of ${sec.title}`} className="w-full text-xs text-muted font-body bg-transparent focus:outline-none focus:bg-bg rounded px-1 -mx-1" />
+                        placeholder="Section description (optional)" aria-label={`Description of ${sec.title}`} className="w-full text-xs text-muted font-body bg-transparent focus:outline-hidden focus:bg-bg rounded-sm px-1 -mx-1" />
                     ) : sec.desc && <p className="text-xs text-muted font-body">{sec.desc}</p>}
                   </div>
                   {canEdit && (
-                    <div className="flex items-center gap-3 flex-shrink-0 text-xs font-body">
+                    <div className="flex items-center gap-3 shrink-0 text-xs font-body">
                       <button onClick={() => renameSection(sec.title)} className="text-secondary hover:text-navy">Rename</button>
                       {list.length === 0 && <button onClick={() => setSections((p) => p.filter((s) => s.title !== sec.title))} className="text-red-700">Remove</button>}
                     </div>
@@ -126,9 +126,9 @@ export default function FormBuilder({ canEdit }: { canEdit: boolean }) {
                           </label>
                           {canEdit && (
                             <div className="flex items-center gap-1">
-                              <button onClick={() => move(f.key, -1)} disabled={i === 0} aria-label={`Move ${f.label} up`} className="w-7 h-7 rounded border border-border text-xs disabled:opacity-30">↑</button>
-                              <button onClick={() => move(f.key, 1)} disabled={i === list.length - 1} aria-label={`Move ${f.label} down`} className="w-7 h-7 rounded border border-border text-xs disabled:opacity-30">↓</button>
-                              <button onClick={() => setOpen(expanded ? null : f.key)} aria-expanded={expanded} className="px-2 h-7 rounded border border-border text-xs font-body">{expanded ? "Done" : "Edit"}</button>
+                              <button onClick={() => move(f.key, -1)} disabled={i === 0} aria-label={`Move ${f.label} up`} className="w-7 h-7 rounded-sm border border-border text-xs disabled:opacity-30">↑</button>
+                              <button onClick={() => move(f.key, 1)} disabled={i === list.length - 1} aria-label={`Move ${f.label} down`} className="w-7 h-7 rounded-sm border border-border text-xs disabled:opacity-30">↓</button>
+                              <button onClick={() => setOpen(expanded ? null : f.key)} aria-expanded={expanded} className="px-2 h-7 rounded-sm border border-border text-xs font-body">{expanded ? "Done" : "Edit"}</button>
                             </div>
                           )}
                         </div>

@@ -28,7 +28,7 @@ export default function ProgramsPage() {
         <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {PROGRAMS.map((p, i) => (
             <li key={p.slug} className="bg-white border border-border rounded-2xl p-5 shadow-card-md flex items-center gap-4">
-              <span className="w-10 h-10 rounded-full bg-brand text-white font-mono font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
+              <span className="w-10 h-10 rounded-full bg-brand text-white font-mono font-bold flex items-center justify-center shrink-0">{i + 1}</span>
               <div>
                 <p className="text-xs font-mono uppercase tracking-wider text-brand font-semibold">{p.stage}</p>
                 <p className="font-body font-semibold text-navy">{p.name} · <span className="text-secondary font-normal">{p.duration}</span></p>

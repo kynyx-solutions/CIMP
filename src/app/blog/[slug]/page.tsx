@@ -28,7 +28,7 @@ export default async function BlogPost(props: { params: Promise<{ slug: string }
       <PublicHeader />
       <article className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
         <nav aria-label="Breadcrumb" className="text-xs font-mono text-muted"><Link href="/blog" className="hover:text-brand">Blog</Link> <span aria-hidden="true">/</span> {p.title}</nav>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-navy mt-4 break-words">{p.title}</h1>
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-navy mt-4 wrap-break-word">{p.title}</h1>
         <p className="text-sm font-mono text-muted mt-3">By {p.authorName} · {p.publishedAt?.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })} · {readingMinutes(p.body)} min read</p>
         <p className="text-lg text-secondary font-body mt-6 leading-relaxed">{p.excerpt}</p>
         <div className="mt-8 space-y-4 font-body text-navy leading-relaxed">

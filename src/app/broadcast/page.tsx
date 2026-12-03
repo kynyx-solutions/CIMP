@@ -9,7 +9,7 @@ import { DEDUP_MINUTES } from "@/lib/notify-shared";
 type Audience = { key: string; label: string; count: number };
 type Recent = { id: string; actorName: string; summary: string; at: string };
 const SENDERS = ["executive", "manager", "ceo", "admin_it"];
-const input = "w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-sm font-body text-navy focus:outline-none focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
+const input = "w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-sm font-body text-navy focus:outline-hidden focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
 
 export default function BroadcastPage() {
   const router = useRouter();

@@ -24,7 +24,7 @@ type Conn = {
 };
 
 const EMPTY = { headline: "", organisation: "", expertise: "", sectors: [] as string[], bio: "", linkedin: "", yearsExperience: "", isPublic: true };
-const inputCls = "w-full bg-white border border-border rounded-xl px-4 py-2.5 text-navy font-body text-sm focus:outline-none focus:border-brand-2 focus:ring-4 focus:ring-leaf-100 placeholder:text-faint";
+const inputCls = "w-full bg-white border border-border rounded-xl px-4 py-2.5 text-navy font-body text-sm focus:outline-hidden focus:border-brand-2 focus:ring-4 focus:ring-leaf-100 placeholder:text-faint";
 
 const statusChip = (s: string) =>
   s === "approved" ? "bg-leaf-50 text-leaf-800 border-leaf-200"

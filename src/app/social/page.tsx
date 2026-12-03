@@ -8,7 +8,7 @@ import { PLATFORMS, SOCIAL_ROLES } from "@/lib/hr";
 import Toast, { useFlash } from "@/components/Toast";
 
 type Post = { _id: string; platforms: string[]; content: string; scheduledFor: string | null; status: string; publishedLinks: Record<string, string> | null; createdBy: string; updatedAt: string };
-const input = "w-full bg-bg border border-border rounded-xl px-3 py-2.5 text-sm font-body text-navy focus:outline-none focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
+const input = "w-full bg-bg border border-border rounded-xl px-3 py-2.5 text-sm font-body text-navy focus:outline-hidden focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
 const when = (d: string) => new Date(d).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const plat = (v: string) => PLATFORMS.find((p) => p.value === v)?.label ?? v;
 const EMPTY = { platforms: ["linkedin"] as string[], content: "", scheduledFor: "" };

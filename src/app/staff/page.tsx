@@ -95,7 +95,7 @@ export default function StaffPage() {
     );
 
   const inputCls =
-    "w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-navy font-body text-sm focus:outline-none focus:border-brand placeholder:text-faint";
+    "w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-navy font-body text-sm focus:outline-hidden focus:border-brand placeholder:text-faint";
 
   return (
     <div className="min-h-screen bg-bg">

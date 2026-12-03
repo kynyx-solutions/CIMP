@@ -10,7 +10,7 @@ import Toast, { useFlash } from "@/components/Toast";
 type Rec = { _id: string; date: string; checkIn: string; checkOut: string | null; mode: string; late: boolean };
 type Leave = { _id: string; userName: string; userRole: string; type: string; fromDate: string; toDate: string; days: number; reason: string; status: string; approverName: string | null; decisionNote: string | null };
 const time = (d: string) => new Date(d).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
-const input = "w-full bg-bg border border-border rounded-xl px-3 py-2.5 text-sm font-body text-navy focus:outline-none focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
+const input = "w-full bg-bg border border-border rounded-xl px-3 py-2.5 text-sm font-body text-navy focus:outline-hidden focus:border-brand-2 focus:ring-2 focus:ring-leaf-100";
 const TONE: Record<string, string> = { pending: "bg-amber-50 text-amber-800 border-amber-200", approved: "bg-leaf-50 text-leaf-800 border-leaf-200", rejected: "bg-red-50 text-red-700 border-red-200", cancelled: "bg-slate-50 text-slate-600 border-slate-200" };
 
 export default function HrPage() {

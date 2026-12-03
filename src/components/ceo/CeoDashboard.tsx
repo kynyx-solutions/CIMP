@@ -132,7 +132,7 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {kpis.map((k, i) => (
               <Link key={k.label} href={k.href} style={delay(i * 70)} className="dash-rise dash-lift group flex items-center gap-3 bg-white rounded-lg shadow-card p-4">
-                <span className={`w-11 h-11 rounded-lg border border-border bg-white flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 ${k.tone}`}>
+                <span className={`w-11 h-11 rounded-lg border border-border bg-white flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 ${k.tone}`}>
                   <Ico n={k.icon} className="w-6 h-6" />
                 </span>
                 <span className="min-w-0">
@@ -204,7 +204,7 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
               {mentors.map((m) => (
                 <li key={m.user.name}>
                   <Link href="/network" className="flex items-center gap-3 -mx-2 px-2 py-2 rounded-lg hover:bg-bg group">
-                    <span className="w-10 h-10 rounded-xl bg-leaf-50 text-brand font-display font-bold flex items-center justify-center flex-shrink-0" aria-hidden="true">{initials(m.user.name)}</span>
+                    <span className="w-10 h-10 rounded-xl bg-leaf-50 text-brand font-display font-bold flex items-center justify-center shrink-0" aria-hidden="true">{initials(m.user.name)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold text-navy truncate">{m.user.name.replace(/^Sample \w+:\s*/, "")}</span>
                       <span className="block text-xs text-muted truncate">{m.investorStatus === "approved" ? "Mentor & investor · " : ""}{m.headline}</span>
@@ -254,10 +254,10 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
         {apps.length ? (
           <Carousel label="Recent applications">
             {apps.map((a, i) => (
-              <li key={a.id} className="dash-rise snap-start flex-shrink-0 w-[85%] sm:w-[340px]" style={delay(i * 60)}>
+              <li key={a.id} className="dash-rise snap-start shrink-0 w-[85%] sm:w-[340px]" style={delay(i * 60)}>
                 <Link href={`/approvals?app=${a.id}`} className="dash-lift h-full block bg-white rounded-lg shadow-card p-5">
                   <span className="flex items-center gap-3">
-                    <span className="w-11 h-11 rounded-xl bg-leaf-50 text-brand font-display font-bold flex items-center justify-center flex-shrink-0" aria-hidden="true">{a.startupName.charAt(0)}</span>
+                    <span className="w-11 h-11 rounded-xl bg-leaf-50 text-brand font-display font-bold flex items-center justify-center shrink-0" aria-hidden="true">{a.startupName.charAt(0)}</span>
                     <span className="min-w-0">
                       <span className="block font-semibold text-navy truncate">{a.startupName}</span>
                       <span className="block text-xs text-muted truncate">{a.applicantName} · {a.industry}</span>
