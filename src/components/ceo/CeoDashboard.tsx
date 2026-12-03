@@ -10,6 +10,8 @@ import { SECTORS } from "@/lib/portfolio";
 import { PIPELINE, STAGES, type Stage } from "@/lib/workflow";
 import CountUp from "@/components/CountUp";
 import KpiCards, { type Kpi } from "@/components/KpiCards";
+import DashboardHero from "@/components/DashboardHero";
+import DashboardFx from "@/components/DashboardFx";
 import StageBadge from "@/components/StageBadge";
 import TaskMenu from "@/components/TaskMenu";
 import type { Card as TaskCard } from "@/components/DashboardTasks";
@@ -34,7 +36,7 @@ const Ico = ({ n, className = "w-5 h-5" }: { n: string; className?: string }) =>
 
 function Panel({ title, sub, action, children, className = "", d = 0 }: { title: string; sub?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; d?: number }) {
   return (
-    <section className={`dash-rise bg-white rounded-lg shadow-card p-5 sm:p-6 ${className}`} style={delay(d)}>
+    <section className={`dash-rise spot bg-white rounded-lg shadow-card p-5 sm:p-6 ${className}`} style={delay(d)}>
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
           <h2 className="font-display text-xl font-bold text-navy">{title}</h2>
@@ -98,6 +100,8 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
   const appTotal = Object.values(stageCounts).reduce((a, b) => a + b, 0);
   const PIPE_COLORS = ["#3F7A16", "#6FAE2E", "#8CC63F", "#E8731A", "#F08A3C"];
 
+  const openCount = PIPELINE.filter((st) => st !== "ceo_approved").reduce((n, st) => n + (stageCounts[st] ?? 0), 0) + (stageCounts.returned ?? 0);
+  const todoCount = todo.reduce((n, t) => n + (Number(t.value) || 0), 0) + queue.length;
   const fig = (v: number | string) => (typeof v === "number" ? fmt(v) : v);
   const kpis: Kpi[] = [
     { label: "Startups incubated", value: fig(e.incubated), icon: "rocket", href: "/startups", tone: "green", caption: "May 2024 onwards", hint: "Startups incubated by CIMP-BIIF in the reporting period. Opens the startup directory." },
@@ -108,23 +112,22 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
   const initials = (n: string) => n.replace(/^Sample \w+:\s*/, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
   return (
-    <div className="px-4 sm:px-8 py-8 max-w-[1600px]">
+    <DashboardFx className="relative px-4 sm:px-8 py-8 max-w-[1600px]">
       <div className="grid xl:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
         {/* ─── Main column ─── */}
         <div className="min-w-0 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-navy">Dashboard</h1>
-              <p className="text-sm text-muted font-body mt-1">Welcome back, {user.name.split(" ")[0]}. Here is CIMP-BIIF at a glance.</p>
-            </div>
-            <Link href={FIGURES} className="dash-lift flex items-center gap-4 bg-white rounded-xl shadow-card px-5 py-3">
-              <span className="text-brand"><Ico n="calendar" className="w-7 h-7" /></span>
-              <span>
-                <span className="block text-sm font-bold text-navy">Reporting period</span>
-                <span className="block text-xs text-muted">{e.period}</span>
-              </span>
-            </Link>
-          </div>
+          <DashboardHero name={user.name} role="CEO" note="CIMP-BIIF at a glance · figures from May 2024 onwards"
+            chips={[
+              { label: "in review", value: openCount, href: "/approvals?filter=pending" },
+              { label: "waiting on you", value: queue.length, href: "/approvals?filter=queue", urgent: queue.length > 0 },
+              { label: "to-dos", value: todoCount, href: "#todo", urgent: todoCount > 0 },
+              { label: "startups in the directory", value: portfolio.length, href: "/startups" },
+            ]}
+            actions={[
+              { label: "Review applications", href: "/approvals", primary: true },
+              { label: "Startup directory", href: "/startups" },
+              { label: "Messages", href: "/messages" },
+            ]} />
 
           <KpiCards items={kpis} variant="footer" className="dash-rise" />
 
@@ -205,7 +208,7 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
       </div>
 
       {/* ─── Startups by sector (full width) ─── */}
-      <div className="mt-6">
+      <div className="mt-6 reveal">
           <Panel title="Startups by sector" d={280} sub={e.period} action={<Link href="/startups" className={pill}>Directory</Link>}>
             <div className="grid md:grid-cols-[minmax(0,1fr)_200px] gap-6 items-end">
               <Bars bars={e.sectors.map((s) => ({ label: s.label, short: SHORT[s.label] ?? s.label.slice(0, 6), value: s.count, href: known.has(s.label) ? dir({ industry: s.label }) : "/startups" }))} />
@@ -226,12 +229,12 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
       </div>
 
       {/* ─── Startups by UN SDG goal (full width) ─── */}
-      <div className="mt-6">
+      <div className="mt-6 reveal">
         <SdgShowcase startups={portfolio.map(({ imsId: _ims, ...p }) => ({ ...p, brief: p.brief.slice(0, 180) }))} />
       </div>
 
       {/* ─── Recent applications ─── */}
-      <section className="mt-8">
+      <section className="mt-8 reveal">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display text-xl font-bold text-navy">Recent applications</h2>
           <Link href="/approvals" className={pill}>All applications</Link>
@@ -262,6 +265,6 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
         ...(queue.length ? [{ title: "Applications waiting on you", value: queue.length, href: "/approvals?filter=queue", cta: "Review", note: `Oldest: ${queue[0].startupName}`, urgent: queue[0].days >= 7 }] : []),
         ...todo,
       ]} />
-    </div>
+    </DashboardFx>
   );
 }

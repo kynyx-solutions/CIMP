@@ -58,6 +58,8 @@ export type Stat = {
   deltaColor?: "lime" | "rose" | "neutral";
   /** Makes the card a link to this page (CIMP-BIIF addition). */
   href?: string;
+  /** Shown in place of `value`, e.g. an animated count-up (CIMP-BIIF addition). */
+  display?: React.ReactNode;
   /** Footer variant: icon tile tint (defaults to blue). */
   tone?: StatTone;
   /** Footer variant: comparison caption in the band ("From last month"). */
@@ -128,7 +130,7 @@ const TILE_TONES: Record<StatTone, string> = {
 function CardLink({ href, label, children }: { href?: string; label: string; children: React.ReactNode }) {
   if (!href) return <>{children}</>;
   return (
-    <Link href={href} aria-label={label} className="dash-lift block min-w-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+    <Link href={href} aria-label={label} className="spot block min-w-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">
       {children}
     </Link>
   );
@@ -208,7 +210,7 @@ function PlainStatCard({ stat }: { stat: Stat }) {
       <div className="flex w-full flex-col gap-0.5">
         <p className="w-full text-body-medium text-text-secondary">{stat.label}</p>
         <div className="flex w-full flex-wrap items-center gap-2">
-          <p className="text-title-1-medium whitespace-nowrap text-text-primary">{stat.value}</p>
+          <p className="text-title-1-medium whitespace-nowrap text-text-primary">{stat.display ?? stat.value}</p>
           {stat.delta && (
             <Chip variant="bold" color={stat.deltaColor ?? "neutral"}>
               {stat.delta}
@@ -241,7 +243,7 @@ function FooterStatCard({ stat }: { stat: Stat }) {
       <div className="flex flex-col gap-0.5 px-2 pt-2.5 pb-3.5">
         <p className="truncate text-body-medium text-text-secondary">{stat.label}</p>
         <p className="text-display-4-medium whitespace-nowrap text-text-primary tabular-nums">
-          {stat.value}
+          {stat.display ?? stat.value}
         </p>
       </div>
 

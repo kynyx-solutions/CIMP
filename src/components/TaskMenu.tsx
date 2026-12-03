@@ -8,7 +8,7 @@ export default function TaskMenu({ items }: { items: Card[] }) {
   const total = pending.reduce((n, i) => n + Number(i.value), 0);
 
   return (
-    <section aria-labelledby="todo-title" className="mt-8">
+    <section id="todo" aria-labelledby="todo-title" className="mt-8 reveal scroll-mt-24">
       <h2 id="todo-title" className="flex items-center gap-2 font-display text-xl font-bold text-navy mb-3">
         To do {total > 0 && <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-mono tabular-nums">{total}</span>}
       </h2>

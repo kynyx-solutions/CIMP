@@ -7,6 +7,7 @@ import {
   RiTeamLine, RiUserStarLine, RiFileList3Line,
 } from "@remixicon/react";
 import { StatCards, type StatCardsVariant, type StatTone } from "@/components/application/dashboard/stat-cards";
+import CountUp from "@/components/CountUp";
 
 const ICONS = {
   rocket: RiRocket2Line, mentors: RiUserStarLine, briefcase: RiBriefcase4Line, team: RiTeamLine,
@@ -23,6 +24,6 @@ export default function KpiCards({ items, variant = "plain", columns = 4, classN
     // White cards with the portal's soft shadow, so they stand out on the page background
     <StatCards variant={variant} columns={columns}
       className={`[--color-background-secondary-default:#ffffff] [&_section]:shadow-card ${className ?? ""}`}
-      stats={items.map((k) => ({ ...k, icon: ICONS[k.icon] }))} />
+      stats={items.map((k) => ({ ...k, icon: ICONS[k.icon], display: <CountUp value={k.value} /> }))} />
   );
 }

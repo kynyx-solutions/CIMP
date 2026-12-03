@@ -8,6 +8,8 @@ import StageBadge from '@/components/StageBadge';
 import DashboardTasks, { officeCards } from '@/components/DashboardTasks';
 import TaskMenu from '@/components/TaskMenu';
 import KpiCards from '@/components/KpiCards';
+import DashboardHero, { type HeroAction, type HeroChip } from '@/components/DashboardHero';
+import DashboardFx from '@/components/DashboardFx';
 import CeoDashboard from '@/components/ceo/CeoDashboard';
 import Link from 'next/link';
 import {
@@ -88,20 +90,40 @@ export default async function DashboardPage() {
     );
   }
 
+  // Banner figures and quick actions for this role
+  const openStages = [...PIPELINE.filter(st => st !== 'ceo_approved'), 'returned'];
+  const inReview = openStages.reduce((n, st) => n + (stageCounts[st] ?? 0), 0);
+  const myApp = user.role === 'incubatee' ? serialized[0] : null;
+  const heroChips: HeroChip[] = user.role === 'incubatee'
+    ? (myApp ? [{ label: 'application stage', value: STAGES[myApp.stage as Stage]?.label ?? myApp.stage }] : [])
+    : canViewApplicants(user.role)
+      ? [
+          { label: 'in review', value: inReview, href: '/approvals?filter=pending' },
+          ...(myRank ? [{ label: 'waiting on you', value: myQueue.length, href: '/approvals?filter=queue', urgent: myQueue.length > 0 }] : []),
+          { label: 'approved', value: stageCounts.ceo_approved ?? 0, href: '/approvals?filter=approved' },
+        ]
+      : [];
+  const ROLE_ACTIONS: Record<string, HeroAction[]> = {
+    incubatee: myApp
+      ? [{ label: myApp.isEditable ? 'Continue my application' : 'My application', href: '/apply', primary: true }, { label: 'Progress report', href: '/qpr' }, { label: 'Find a mentor', href: '/connect' }]
+      : [{ label: 'Start my application', href: '/apply', primary: true }, { label: 'How to apply', href: '/how-to-apply' }],
+    accounts: [{ label: 'Finance', href: '/finance', primary: true }, { label: 'HR', href: '/hr' }],
+    social_media: [{ label: 'Social media', href: '/social', primary: true }, { label: 'HR', href: '/hr' }],
+    admin_it: [{ label: 'Admin', href: '/admin', primary: true }, { label: 'Applications', href: '/approvals' }, { label: 'Blog posts', href: '/posts' }],
+    staff: [{ label: 'Applications', href: '/approvals', primary: true }, { label: 'Blog posts', href: '/posts' }, { label: 'Messages', href: '/messages' }],
+  };
+  const heroActions: HeroAction[] = ROLE_ACTIONS[user.role] ?? [{ label: 'Review applications', href: '/approvals', primary: true }, { label: 'Network', href: '/network' }, { label: 'Messages', href: '/messages' }];
+
   return (
     <div className="min-h-screen bg-bg">
       <Navbar user={user} />
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <DashboardFx className="relative max-w-7xl mx-auto px-6 py-8">
 
-        {/* Header */}
+        {/* Banner: greeting, live figures, quick actions */}
         <div className="mb-8">
-          <h1 className="font-display text-3xl font-bold text-navy mb-1">
-            {isCEO ? <><span className="shimmer-blue">CEO</span> Command Center</> : 'Dashboard'}
-          </h1>
-          <p className="text-secondary font-body text-sm">
-            Welcome back, <span className="font-semibold text-navy">{user.name}</span>
-            {isManager && ` · ${ROLE_LABELS[user.role]}`}
-          </p>
+          <DashboardHero name={user.name} role={ROLE_LABELS[user.role] ?? user.role}
+            note={user.role === 'incubatee' ? 'Your incubation journey at CIMP-BIIF' : 'Here is what needs you today'}
+            chips={heroChips} actions={heroActions} />
         </div>
 
         <div className="lg:flex lg:flex-row-reverse lg:gap-6 lg:items-start">
@@ -184,7 +206,7 @@ export default async function DashboardPage() {
           ]} />
         )}
 
-        <div className={`grid gap-6 ${(isCEO || isManager) ? 'lg:grid-cols-3' : 'grid-cols-1'}`}>
+        <div className={`reveal grid gap-6 ${(isCEO || isManager) ? 'lg:grid-cols-3' : 'grid-cols-1'}`}>
           {/* Applications */}
           <div className={isCEO || isManager ? 'lg:col-span-2' : ''}>
             <div className="flex items-center justify-between mb-4">
@@ -209,7 +231,7 @@ export default async function DashboardPage() {
               <div className="space-y-3">
                 {serialized.map((app: any, i: number) => (
                   <div key={app._id} style={{ '--d': `${i * 60}ms` } as React.CSSProperties}
-                    className={`dash-rise relative bg-white border rounded-2xl p-5 shadow-card ${user.role === 'incubatee' ? 'transition-all hover:shadow-card-md' : 'dash-lift'} ${app.isFastTracked ? 'border-amber-300' : 'border-border'}`}>
+                    className={`dash-rise spot relative bg-white border rounded-2xl p-5 shadow-card ${app.isFastTracked ? 'border-amber-300' : 'border-border'}`}>
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1.5 flex-wrap">
@@ -243,7 +265,7 @@ export default async function DashboardPage() {
           {(isCEO || isManager) && (
             <div>
               <h2 className="font-display text-lg font-bold text-navy mb-4">Recent Activity</h2>
-              <div className="bg-white border border-border rounded-2xl p-5 shadow-card">
+              <div className="spot bg-white border border-border rounded-2xl p-5 shadow-card">
                 {serializedActivity.length === 0 ? (
                   <p className="text-muted text-sm font-body text-center py-8">No activity yet</p>
                 ) : (
@@ -283,7 +305,7 @@ export default async function DashboardPage() {
         ]} />}
         </div>
         </div>
-      </div>
+      </DashboardFx>
     </div>
   );
 }
