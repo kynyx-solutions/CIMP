@@ -107,7 +107,7 @@ export function LineChart({ labels, series, height = 260 }: { labels: string[]; 
 // ─── Donut ─────────────────────────────────────────────────────────────────────
 export type Slice = { label: string; value: number; color: string; href?: string };
 
-export function Donut({ slices, center }: { slices: Slice[]; center: { value: string; label: string } }) {
+export function Donut({ slices, center, compact = false }: { slices: Slice[]; center: { value: string; label: string }; compact?: boolean }) {
   const [ref, shown] = useShown<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const total = slices.reduce((n, s) => n + s.value, 0) || 1;
@@ -118,8 +118,8 @@ export function Donut({ slices, center }: { slices: Slice[]; center: { value: st
   const active = hover ?? biggest;
 
   return (
-    <div ref={ref}>
-      <div className="relative mx-auto w-52 h-52">
+    <div ref={ref} className={compact ? "grid grid-cols-[150px_minmax(0,1fr)] sm:grid-cols-[170px_minmax(0,1fr)] items-center gap-5" : undefined}>
+      <div className={`relative mx-auto ${compact ? "w-[150px] h-[150px] sm:w-[170px] sm:h-[170px]" : "w-52 h-52"}`}>
         <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90" role="img"
           aria-label={slices.map((s) => `${s.label} ${s.value} (${Math.round((s.value * 100) / total)}%)`).join(", ")}>
           {arcs.map((a, i) => {
@@ -138,8 +138,8 @@ export function Donut({ slices, center }: { slices: Slice[]; center: { value: st
           <span className="text-xs text-muted mt-1 max-w-28">{hover === null ? center.label : arcs[active].label}</span>
         </div>
       </div>
-      <p className="mt-5 text-xs text-muted font-body">Legend</p>
-      <ul className="mt-2 space-y-1">
+      {!compact && <p className="mt-5 text-xs text-muted font-body">Legend</p>}
+      <ul className={compact ? "space-y-0.5 min-w-0" : "mt-2 space-y-1"}>
         {arcs.map((a, i) => {
           const row = (
             <>

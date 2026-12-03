@@ -9,11 +9,11 @@ import { getContent } from "@/lib/content";
 import { SECTORS } from "@/lib/portfolio";
 import { PIPELINE, STAGES, type Stage } from "@/lib/workflow";
 import CountUp from "@/components/CountUp";
-import KpiCards, { type Kpi } from "@/components/KpiCards";
-import DashboardHero from "@/components/DashboardHero";
+import { greeting, todayLabel } from "@/components/DashboardHero";
+import BodhiTree from "@/components/public/BodhiTree";
+import { BentoTile, ColorStat, Confetti } from "@/components/bento/Bento";
 import DashboardFx from "@/components/DashboardFx";
 import StageBadge from "@/components/StageBadge";
-import TaskMenu from "@/components/TaskMenu";
 import type { Card as TaskCard } from "@/components/DashboardTasks";
 import { Bars, Carousel, Donut, LineChart } from "@/components/ceo/Charts";
 import SdgShowcase from "@/components/ceo/SdgShowcase";
@@ -34,18 +34,20 @@ const Ico = ({ n, className = "w-5 h-5" }: { n: string; className?: string }) =>
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={I[n]} /></svg>
 );
 
-function Panel({ title, sub, action, children, className = "", d = 0 }: { title: string; sub?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; d?: number }) {
+function Panel({ title, sub, action, children, className = "", d = 0, tilt = false }: { title: string; sub?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; d?: number; tilt?: boolean }) {
   return (
-    <section className={`dash-rise spot bg-white rounded-lg shadow-card p-5 sm:p-6 ${className}`} style={delay(d)}>
-      <div className="flex items-start justify-between gap-3 mb-4">
-        <div>
-          <h2 className="font-display text-xl font-bold text-navy">{title}</h2>
-          {sub && <p className="text-xs text-muted font-body mt-1">{sub}</p>}
+    <BentoTile delay={d} tilt={tilt} className={`rounded-3xl bg-white p-5 shadow-card ${className}`}>
+      <div className="relative z-20">
+        <div className="flex items-start justify-between gap-3 mb-2">
+          <div>
+            <h2 className="font-display text-xl font-bold text-navy">{title}</h2>
+            {sub && <p className="text-xs text-muted font-body mt-1">{sub}</p>}
+          </div>
+          {action}
         </div>
-        {action}
+        {children}
       </div>
-      {children}
-    </section>
+    </BentoTile>
   );
 }
 
@@ -103,168 +105,201 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
   const openCount = PIPELINE.filter((st) => st !== "ceo_approved").reduce((n, st) => n + (stageCounts[st] ?? 0), 0) + (stageCounts.returned ?? 0);
   const todoCount = todo.reduce((n, t) => n + (Number(t.value) || 0), 0) + queue.length;
   const fig = (v: number | string) => (typeof v === "number" ? fmt(v) : v);
-  const kpis: Kpi[] = [
-    { label: "Startups incubated", value: fig(e.incubated), icon: "rocket", href: "/startups", tone: "green", caption: "May 2024 onwards", hint: "Startups incubated by CIMP-BIIF in the reporting period. Opens the startup directory." },
-    { label: "Mentors & industry experts", value: fig(e.mentors), icon: "mentors", href: "/network", tone: "green", caption: "May 2024 onwards", hint: "External mentors and industry experts working with the incubator. Opens the mentor network." },
-    { label: "Direct jobs created", value: fig(e.directJobs), icon: "briefcase", href: FIGURES, tone: "green", caption: "Reported by incubatees", hint: "Jobs created directly by incubated startups, as they reported them." },
-    { label: "Indirect jobs created", value: fig(e.indirectJobs), icon: "people", href: FIGURES, tone: "saffron", caption: "Reported by incubatees", hint: "Jobs created indirectly (suppliers, partners, gig work), as incubatees reported them." },
-  ];
   const initials = (n: string) => n.replace(/^Sample \w+:\s*/, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+  const todoItems = [
+    ...(queue.length ? [{ title: "Applications waiting on you", value: queue.length, href: "/approvals?filter=queue", urgent: true }] : []),
+    ...todo.filter((t) => Number(t.value) > 0).map((t) => ({ title: t.title, value: t.value, href: t.href, urgent: !!t.urgent })),
+  ];
+  const first = user.name.replace(/^Sample \w+:\s*/, "").split(/\s+/)[0];
 
   return (
     <DashboardFx className="relative px-4 sm:px-8 py-8 max-w-[1600px]">
-      <div className="grid xl:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
-        {/* ─── Main column ─── */}
-        <div className="min-w-0 space-y-6">
-          <DashboardHero name={user.name} role="CEO" note="CIMP-BIIF at a glance · figures from May 2024 onwards"
-            chips={[
-              { label: "in review", value: openCount, href: "/approvals?filter=pending" },
-              { label: "waiting on you", value: queue.length, href: "/approvals?filter=queue", urgent: queue.length > 0 },
-              { label: "to-dos", value: todoCount, href: "#todo", urgent: todoCount > 0 },
-              { label: "startups in the directory", value: portfolio.length, href: "/startups" },
-            ]}
-            actions={[
-              { label: "Review applications", href: "/approvals", primary: true },
-              { label: "Startup directory", href: "/startups" },
-              { label: "Messages", href: "/messages" },
-            ]} />
-
-          <KpiCards items={kpis} variant="footer" className="dash-rise" />
-
-          <div className="grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-6">
-            <Panel title="Incubation trend" d={150} action={<Link href="/startups" className={pill}>Directory</Link>}>
-              <div className="flex flex-wrap items-end gap-x-8 gap-y-3 mb-3">
-                <div>
-                  <p className="flex items-center gap-1.5 text-xs text-muted"><span className="w-4 border-t-[3px] border-brand" aria-hidden="true" /> Incubated</p>
-                  <p className="font-bold text-navy mt-0.5"><CountUp value={trendAll} /></p>
-                </div>
-                <div>
-                  <p className="flex items-center gap-1.5 text-xs text-muted"><span className="w-4 border-t-[3px] border-dashed border-saffron-500" aria-hidden="true" /> Now at MVP or Scale</p>
-                  <p className="font-bold text-navy mt-0.5"><CountUp value={trendMature} /></p>
-                </div>
-                <div className="ml-auto w-36">
-                  <p className="flex justify-between text-xs text-muted">Matured <span className="font-bold text-navy text-sm">{trendAll ? Math.round((trendMature * 100) / trendAll) : 0}%</span></p>
-                  <span className="mt-1.5 block h-1.5 bg-bg rounded-full overflow-hidden"><span className="dash-bar block h-full bg-saffron-500 rounded-full" style={{ width: `${trendAll ? (trendMature * 100) / trendAll : 0}%` }} /></span>
-                </div>
-              </div>
-              {years.length ? (
-                <LineChart labels={years.map(String)} series={[
-                  { name: "Incubated", color: "#3F7A16", values: years.map((y) => byYear.get(y)?.all ?? 0) },
-                  { name: "At MVP or Scale", color: "#E8731A", dashed: true, values: years.map((y) => byYear.get(y)?.mature ?? 0) },
-                ]} />
-              ) : <p className="text-sm text-muted py-10 text-center">Import the incubation records to see the trend.</p>}
-              <p className="mt-2 text-xs text-muted">Startups in the directory by year of incubation ({fmt(portfolio.length)} with a record).</p>
-            </Panel>
-
-            <Panel title="Startup stages" d={220} action={<Link href={FIGURES} className={pill}>Figures</Link>}>
-              <Donut center={{ value: fmt(stagesTotal), label: "startups" }}
-                slices={e.stages.map((s, i) => ({ label: s.label, value: s.count, color: STAGE_SHADES[i % STAGE_SHADES.length], href: dir({ stage: s.label }) }))} />
-            </Panel>
-          </div>
-        </div>
-
-        {/* ─── Side column ─── */}
-        <div className="min-w-0 space-y-6">
-          <Panel title="Review pipeline" d={120} action={<Link href="/approvals" className={pill}>Open</Link>}>
-            <ul className="space-y-1">
-              {pipeline.map((p, i) => (
-                <li key={p.key}>
-                  <Link href={`/approvals?filter=${p.key}`} className="dash-row grid grid-cols-[120px_1fr_auto] items-center gap-3 -mx-2 px-2 py-2 rounded-lg hover:bg-bg">
-                    <span className="text-xs text-muted truncate">{p.label}</span>
-                    <span className="h-2 rounded-full bg-bg overflow-hidden">
-                      <span className="dash-bar block h-full rounded-full" style={{ width: `${Math.max(p.n ? 8 : 0, (p.n / pipeMax) * 100)}%`, background: PIPE_COLORS[i % PIPE_COLORS.length], ...delay(300 + i * 80) }} />
-                    </span>
-                    <span className="text-xs font-bold text-navy tabular-nums w-5 text-right">{p.n}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <dl className="mt-4 pt-4 border-t border-border grid grid-cols-3 gap-2 text-center">
-              <div><dt className="text-[11px] text-muted">Applications</dt><dd className="text-sm font-bold text-navy">{appTotal}</dd></div>
-              <div><dt className="text-[11px] text-muted">Approved</dt><dd className="text-sm font-bold text-navy">{stageCounts.ceo_approved ?? 0}</dd></div>
-              <div><dt className="text-[11px] text-muted">On you</dt><dd className="text-sm font-bold text-navy">{queue.length}</dd></div>
-            </dl>
-          </Panel>
-
-          <Panel title="Mentors" d={200} sub={<>You have <strong className="text-navy">{fmt(mentorCount)}</strong> approved mentors</>}
-            action={<Link href="/network" aria-label="Open the mentor network" className="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-blue hover:scale-105 transition-transform"><Ico n="plus" /></Link>}>
-            <ul className="space-y-1">
-              {mentors.map((m) => (
-                <li key={m.user.name}>
-                  <Link href="/network" className="flex items-center gap-3 -mx-2 px-2 py-2 rounded-lg hover:bg-bg group">
-                    <span className="w-10 h-10 rounded-xl bg-leaf-50 text-brand font-display font-bold flex items-center justify-center shrink-0" aria-hidden="true">{initials(m.user.name)}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-navy truncate">{m.user.name.replace(/^Sample \w+:\s*/, "")}</span>
-                      <span className="block text-xs text-muted truncate">{m.investorStatus === "approved" ? "Mentor & investor · " : ""}{m.headline}</span>
-                    </span>
-                    <span className="w-8 h-8 rounded-lg bg-saffron-50 text-saffron-600 flex items-center justify-center group-hover:bg-saffron-500 group-hover:text-white transition-colors" aria-hidden="true"><Ico n="chat" className="w-4 h-4" /></span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link href="/network" className="mt-3 block text-center py-2.5 rounded-xl bg-leaf-50 text-brand text-sm font-semibold hover:bg-brand hover:text-white transition-colors">View more</Link>
-          </Panel>
-        </div>
-      </div>
-
-      {/* ─── Startups by sector (full width) ─── */}
-      <div className="mt-6 reveal">
-          <Panel title="Startups by sector" d={280} sub={e.period} action={<Link href="/startups" className={pill}>Directory</Link>}>
-            <div className="grid md:grid-cols-[minmax(0,1fr)_200px] gap-6 items-end">
-              <Bars bars={e.sectors.map((s) => ({ label: s.label, short: SHORT[s.label] ?? s.label.slice(0, 6), value: s.count, href: known.has(s.label) ? dir({ industry: s.label }) : "/startups" }))} />
-              <div className="space-y-5">
-                <Link href={FIGURES} className="block group">
-                  <span className="block text-xs text-muted">Total reported turnover</span>
-                  <span className="block font-display text-2xl font-bold text-navy group-hover:text-brand"><CountUp value={e.totalTurnover} /></span>
-                  <span className="inline-flex items-center gap-1 text-xs text-brand font-semibold mt-1"><span className="w-5 h-5 rounded-full bg-leaf-50 flex items-center justify-center"><Ico n="up" className="w-3 h-3" /></span> {fmt(e.turnoverBands.reduce((n, b) => n + b.count, 0))} reporting</span>
-                </Link>
-                <Link href={FIGURES} className="block group">
-                  <span className="block text-xs text-muted">Jobs created (direct + indirect)</span>
-                  <span className="block font-display text-2xl font-bold text-navy group-hover:text-brand"><CountUp value={e.directJobs} /> <span className="text-muted text-base font-body">+ {e.indirectJobs}</span></span>
-                  <span className="inline-flex items-center gap-1 text-xs text-saffron-600 font-semibold mt-1"><span className="w-5 h-5 rounded-full bg-saffron-50 flex items-center justify-center"><Ico n="up" className="w-3 h-3" /></span> by incubatees</span>
-                </Link>
+      <div className="grid grid-cols-1 md:grid-cols-6 xl:grid-cols-12 gap-5">
+        {/* ─── Hero ─── */}
+        <BentoTile tilt={false} className="md:col-span-6 xl:col-span-6 xl:row-span-2 rounded-3xl bg-gradient-to-br from-leaf-600 via-leaf-700 to-navy text-white p-6 shadow-card-lg">
+          <span aria-hidden="true" className="hero-blob w-72 h-72 -top-24 -right-10 bg-brand-2" />
+          <span aria-hidden="true" className="hero-blob w-60 h-60 -bottom-24 left-1/4 bg-saffron-400" style={{ animationDelay: "-6s", opacity: 0.35 }} />
+          <span aria-hidden="true" className="hero-dots absolute inset-0" />
+          <Confetti />
+          <div className="relative z-20 grid sm:grid-cols-[minmax(0,1fr)_150px] gap-4 h-full">
+            <div className="flex flex-col min-w-0">
+              <p className="text-xs font-mono uppercase tracking-[0.2em] text-white/70">{todayLabel()}</p>
+              <h1 className="mt-1.5 font-display text-2xl sm:text-[34px] font-extrabold leading-tight">
+                {greeting()}, {first} <span className="hero-wave" aria-hidden="true">👋</span>
+              </h1>
+              <p className="mt-1.5 text-sm text-white/80">CIMP-BIIF at a glance · figures from May 2024 onwards</p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {[
+                  { label: "in review", value: openCount, href: "/approvals?filter=pending", urgent: false },
+                  { label: "waiting on you", value: queue.length, href: "/approvals?filter=queue", urgent: queue.length > 0 },
+                  { label: "to-dos", value: todoCount, href: "#todo", urgent: todoCount > 0 },
+                ].map((c) => (
+                  <li key={c.label}>
+                    <Link href={c.href} className={`bento-wiggle inline-flex items-baseline gap-2 rounded-full px-3.5 py-1 backdrop-blur-md border hover:bg-white/20 transition-colors ${c.urgent ? "bg-saffron-500/30 border-saffron-300/50" : "bg-white/10 border-white/20"}`}>
+                      <span className="font-display text-lg font-bold tabular-nums">{c.value}</span>
+                      <span className="text-xs text-white/85">{c.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto pt-4 flex flex-wrap gap-2">
+                <Link href="/approvals" className="hero-shine px-4 py-2 rounded-2xl bg-white text-navy text-sm font-bold shadow-card hover:-translate-y-0.5 transition-transform">Review applications →</Link>
+                <Link href="/startups" className="px-4 py-2 rounded-2xl bg-white/10 border border-white/25 text-white text-sm font-semibold backdrop-blur-md hover:bg-white/20 transition-colors">Startup directory</Link>
               </div>
             </div>
-          </Panel>
-      </div>
+            <div className="hidden sm:flex items-center justify-center">
+              <BodhiTree className="block w-full h-auto drop-shadow-[0_10px_30px_rgba(0,0,0,0.25)]" treeOpacity={1} />
+            </div>
+          </div>
+        </BentoTile>
 
-      {/* ─── Startups by UN SDG goal (full width) ─── */}
-      <div className="mt-6 reveal">
-        <SdgShowcase startups={portfolio.map(({ imsId: _ims, ...p }) => ({ ...p, brief: p.brief.slice(0, 180) }))} />
-      </div>
+        {/* ─── Colour stat blocks ─── */}
+        <ColorStat className="md:col-span-3 xl:col-span-3 bg-brand text-white" icon="rocket" value={fig(e.incubated)} label="Startups incubated" caption="May 2024 onwards" href="/startups" delay={80} />
+        <ColorStat className="md:col-span-3 xl:col-span-3 bg-saffron-500 text-white" icon="mentors" value={fig(e.mentors)} label="Mentors & industry experts" caption="Working with the incubator" href="/network" delay={160} />
+        <ColorStat className="md:col-span-3 xl:col-span-3 bg-leaf-300 text-navy" dark icon="briefcase" value={fig(e.directJobs)} label="Direct jobs created" caption="Reported by incubatees" href={FIGURES} delay={240} />
+        <ColorStat className="md:col-span-3 xl:col-span-3 bg-navy text-white" icon="ripple" value={fig(e.indirectJobs)} label="Indirect jobs created" caption="Reported by incubatees" href={FIGURES} delay={320} />
 
-      {/* ─── Recent applications ─── */}
-      <section className="mt-8 reveal">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display text-xl font-bold text-navy">Recent applications</h2>
-          <Link href="/approvals" className={pill}>All applications</Link>
-        </div>
-        {apps.length ? (
-          <Carousel label="Recent applications">
-            {apps.map((a, i) => (
-              <li key={a.id} className="dash-rise snap-start shrink-0 w-[85%] sm:w-[340px]" style={delay(i * 60)}>
-                <Link href={`/approvals?app=${a.id}`} className="dash-lift h-full block bg-white rounded-lg shadow-card p-5">
-                  <span className="flex items-center gap-3">
-                    <span className="w-11 h-11 rounded-xl bg-leaf-50 text-brand font-display font-bold flex items-center justify-center shrink-0" aria-hidden="true">{a.startupName.charAt(0)}</span>
-                    <span className="min-w-0">
-                      <span className="block font-semibold text-navy truncate">{a.startupName}</span>
-                      <span className="block text-xs text-muted truncate">{a.applicantName} · {a.industry}</span>
-                    </span>
+        {/* ─── Charts ─── */}
+        <Panel className="md:col-span-6 xl:col-span-7" title="Incubation trend" d={120} action={<Link href="/startups" className={pill}>Directory</Link>}>
+          <div className="flex flex-wrap items-end gap-x-8 gap-y-2 mb-1">
+            <div>
+              <p className="flex items-center gap-1.5 text-xs text-muted"><span className="w-4 border-t-[3px] border-brand" aria-hidden="true" /> Incubated</p>
+              <p className="font-bold text-navy mt-0.5"><CountUp value={trendAll} /></p>
+            </div>
+            <div>
+              <p className="flex items-center gap-1.5 text-xs text-muted"><span className="w-4 border-t-[3px] border-dashed border-saffron-500" aria-hidden="true" /> Now at MVP or Scale</p>
+              <p className="font-bold text-navy mt-0.5"><CountUp value={trendMature} /></p>
+            </div>
+            <div className="ml-auto w-36">
+              <p className="flex justify-between text-xs text-muted">Matured <span className="font-bold text-navy text-sm">{trendAll ? Math.round((trendMature * 100) / trendAll) : 0}%</span></p>
+              <span className="mt-1.5 block h-2 bg-bg rounded-full overflow-hidden"><span className="dash-bar block h-full bg-saffron-500 rounded-full" style={{ width: `${trendAll ? (trendMature * 100) / trendAll : 0}%` }} /></span>
+            </div>
+          </div>
+          {years.length ? (
+            <LineChart height={190} labels={years.map(String)} series={[
+              { name: "Incubated", color: "#3F7A16", values: years.map((y) => byYear.get(y)?.all ?? 0) },
+              { name: "At MVP or Scale", color: "#E8731A", dashed: true, values: years.map((y) => byYear.get(y)?.mature ?? 0) },
+            ]} />
+          ) : <p className="text-sm text-muted py-10 text-center">Import the incubation records to see the trend.</p>}
+        </Panel>
+
+        <Panel className="md:col-span-6 xl:col-span-5" tilt title="Startup stages" d={200} action={<Link href={FIGURES} className={pill}>Figures</Link>}>
+          <Donut compact center={{ value: fmt(stagesTotal), label: "startups" }}
+            slices={e.stages.map((s, i) => ({ label: s.label, value: s.count, color: STAGE_SHADES[i % STAGE_SHADES.length], href: dir({ stage: s.label }) }))} />
+        </Panel>
+
+        {/* ─── Pipeline, mentors, to-do ─── */}
+        <Panel className="md:col-span-3 xl:col-span-4" tilt title="Review pipeline" d={100} action={<Link href="/approvals" className={pill}>Open</Link>}>
+          <ul className="space-y-1">
+            {pipeline.map((p, i) => (
+              <li key={p.key}>
+                <Link href={`/approvals?filter=${p.key}`} className="dash-row grid grid-cols-[110px_1fr_auto] items-center gap-3 -mx-2 px-2 py-2 rounded-xl hover:bg-bg">
+                  <span className="text-xs text-muted truncate">{p.label}</span>
+                  <span className="h-2.5 rounded-full bg-bg overflow-hidden">
+                    <span className="dash-bar block h-full rounded-full" style={{ width: `${Math.max(p.n ? 8 : 0, (p.n / pipeMax) * 100)}%`, background: PIPE_COLORS[i % PIPE_COLORS.length], ...delay(300 + i * 80) }} />
                   </span>
-                  <span className="block mt-3"><StageBadge stage={a.stage as Stage} fastTracked={a.isFastTracked} /></span>
-                  <span className="block mt-3 text-sm text-secondary leading-relaxed line-clamp-3">{a.idea}</span>
-                  <span className="block mt-3 text-[11px] text-faint">Applied {a.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                  <span className="text-xs font-bold text-navy tabular-nums w-5 text-right">{p.n}</span>
                 </Link>
               </li>
             ))}
-          </Carousel>
-        ) : <p className="text-sm text-muted">No applications yet.</p>}
-      </section>
+          </ul>
+          <dl className="mt-4 pt-4 border-t border-border grid grid-cols-3 gap-2 text-center">
+            <div><dt className="text-[11px] text-muted">Applications</dt><dd className="font-display text-lg font-bold text-navy">{appTotal}</dd></div>
+            <div><dt className="text-[11px] text-muted">Approved</dt><dd className="font-display text-lg font-bold text-brand">{stageCounts.ceo_approved ?? 0}</dd></div>
+            <div><dt className="text-[11px] text-muted">On you</dt><dd className="font-display text-lg font-bold text-saffron-600">{queue.length}</dd></div>
+          </dl>
+        </Panel>
 
-      <TaskMenu items={[
-        ...(queue.length ? [{ title: "Applications waiting on you", value: queue.length, href: "/approvals?filter=queue", cta: "Review", note: `Oldest: ${queue[0].startupName}`, urgent: queue[0].days >= 7 }] : []),
-        ...todo,
-      ]} />
+        <Panel className="md:col-span-3 xl:col-span-4" tilt title="Mentors" d={180} sub={<>You have <strong className="text-navy">{fmt(mentorCount)}</strong> approved mentors</>}
+          action={<Link href="/network" aria-label="Open the mentor network" className="bento-wiggle w-10 h-10 rounded-2xl bg-brand text-white flex items-center justify-center shadow-blue"><Ico n="plus" /></Link>}>
+          <ul className="space-y-1">
+            {mentors.map((m, i) => (
+              <li key={m.user.name} className="bento-pop" style={delay(400 + i * 90)}>
+                <Link href="/network" className="flex items-center gap-3 -mx-2 px-2 py-2 rounded-xl hover:bg-bg group">
+                  <span className={`bento-wiggle w-10 h-10 rounded-2xl font-display font-bold flex items-center justify-center shrink-0 ${["bg-leaf-100 text-brand", "bg-saffron-100 text-saffron-600", "bg-leaf-300/50 text-navy"][i % 3]}`} aria-hidden="true">{initials(m.user.name)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-navy truncate">{m.user.name.replace(/^Sample \w+:\s*/, "")}</span>
+                    <span className="block text-xs text-muted truncate">{m.investorStatus === "approved" ? "Mentor & investor · " : ""}{m.headline}</span>
+                  </span>
+                  <span className="w-8 h-8 rounded-xl bg-saffron-50 text-saffron-600 flex items-center justify-center group-hover:bg-saffron-500 group-hover:text-white transition-colors" aria-hidden="true"><Ico n="chat" className="w-4 h-4" /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+
+        <BentoTile className="md:col-span-6 xl:col-span-4 rounded-3xl bg-saffron-50 border border-saffron-100 p-5 sm:p-6 shadow-card" delay={260}>
+          <div id="todo" className="relative z-20 scroll-mt-24">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-display text-xl font-bold text-navy">To do</h2>
+              {todoItems.length > 0 && <span className="bento-bob px-2.5 py-0.5 rounded-full bg-saffron-500 text-white text-xs font-bold tabular-nums">{todoItems.reduce((n, t) => n + (Number(t.value) || 0), 0)}</span>}
+            </div>
+            {todoItems.length === 0 ? (
+              <p className="py-8 text-center text-sm text-secondary"><span className="block text-3xl mb-2 bento-bob" aria-hidden="true">🎉</span>All caught up. Nothing is waiting on you.</p>
+            ) : (
+              <ul className="space-y-2">
+                {todoItems.map((t, i) => (
+                  <li key={t.title} className="bento-pop" style={delay(350 + i * 80)}>
+                    <Link href={t.href} className="group flex items-center gap-3 rounded-2xl bg-white px-3.5 py-2.5 shadow-card hover:-translate-y-0.5 hover:shadow-card-md transition-all">
+                      <span className={`w-5 h-5 rounded-md border-2 shrink-0 transition-colors ${t.urgent ? "border-saffron-500 group-hover:bg-saffron-500" : "border-leaf-400 group-hover:bg-leaf-400"}`} aria-hidden="true" />
+                      <span className="flex-1 min-w-0 text-sm font-semibold text-navy truncate">{t.title}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-bold tabular-nums ${t.urgent ? "bg-saffron-100 text-saffron-600" : "bg-leaf-100 text-brand"}`}>{t.value}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </BentoTile>
+
+        {/* ─── Sectors ─── */}
+        <Panel className="md:col-span-6 xl:col-span-12" title="Startups by sector" d={100} sub={e.period} action={<Link href="/startups" className={pill}>Directory</Link>}>
+          <div className="grid md:grid-cols-[minmax(0,1fr)_220px] gap-6 items-end">
+            <Bars bars={e.sectors.map((s) => ({ label: s.label, short: SHORT[s.label] ?? s.label.slice(0, 6), value: s.count, href: known.has(s.label) ? dir({ industry: s.label }) : "/startups" }))} />
+            <div className="grid grid-cols-2 md:grid-cols-1 gap-3">
+              <Link href={FIGURES} className="bento-wiggle block rounded-2xl bg-leaf-50 p-4">
+                <span className="block text-xs text-muted">Total reported turnover</span>
+                <span className="block font-display text-2xl font-extrabold text-brand"><CountUp value={e.totalTurnover} /></span>
+                <span className="block text-xs text-brand font-semibold mt-0.5">{fmt(e.turnoverBands.reduce((n, b) => n + b.count, 0))} incubatees reporting</span>
+              </Link>
+              <Link href={FIGURES} className="bento-wiggle block rounded-2xl bg-saffron-50 p-4">
+                <span className="block text-xs text-muted">Jobs created</span>
+                <span className="block font-display text-2xl font-extrabold text-saffron-600"><CountUp value={e.directJobs} /> <span className="text-sm font-semibold">+ {e.indirectJobs}</span></span>
+                <span className="block text-xs text-saffron-600 font-semibold mt-0.5">direct + indirect</span>
+              </Link>
+            </div>
+          </div>
+        </Panel>
+
+        {/* ─── UN SDG goals ─── */}
+        <BentoTile tilt={false} className="md:col-span-6 xl:col-span-12 rounded-3xl" delay={120}>
+          <SdgShowcase startups={portfolio.map(({ imsId: _ims, ...p }) => ({ ...p, brief: p.brief.slice(0, 180) }))} />
+        </BentoTile>
+
+        {/* ─── Recent applications ─── */}
+        <Panel className="md:col-span-6 xl:col-span-12" title="Recent applications" d={120} action={<Link href="/approvals" className={pill}>All applications</Link>}>
+          {apps.length ? (
+            <Carousel label="Recent applications">
+              {apps.map((a, i) => (
+                <li key={a.id} className="bento-pop snap-start shrink-0 w-[85%] sm:w-[320px]" style={delay(i * 70)}>
+                  <Link href={`/approvals?app=${a.id}`} className="h-full block rounded-2xl bg-bg p-5 hover:-translate-y-1 hover:shadow-card-md transition-all">
+                    <span className="flex items-center gap-3">
+                      <span className={`bento-wiggle w-11 h-11 rounded-2xl font-display font-bold flex items-center justify-center shrink-0 ${["bg-leaf-100 text-brand", "bg-saffron-100 text-saffron-600", "bg-navy text-white"][i % 3]}`} aria-hidden="true">{a.startupName.charAt(0)}</span>
+                      <span className="min-w-0">
+                        <span className="block font-semibold text-navy truncate">{a.startupName}</span>
+                        <span className="block text-xs text-muted truncate">{a.applicantName} · {a.industry}</span>
+                      </span>
+                    </span>
+                    <span className="block mt-3"><StageBadge stage={a.stage as Stage} fastTracked={a.isFastTracked} /></span>
+                    <span className="block mt-3 text-sm text-secondary leading-relaxed line-clamp-2">{a.idea}</span>
+                  </Link>
+                </li>
+              ))}
+            </Carousel>
+          ) : <p className="text-sm text-muted">No applications yet.</p>}
+        </Panel>
+      </div>
     </DashboardFx>
   );
 }

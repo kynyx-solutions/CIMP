@@ -5,15 +5,19 @@ import Link from "next/link";
 export type HeroChip = { label: string; value: string | number; href?: string; urgent?: boolean };
 export type HeroAction = { label: string; href: string; primary?: boolean };
 
-function greeting() {
+export function greeting() {
   const hour = Number(new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", hour12: false }));
   return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+}
+
+export function todayLabel() {
+  return new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
 
 export default function DashboardHero({ name, role, note, chips = [], actions = [] }: {
   name: string; role?: string; note?: string; chips?: HeroChip[]; actions?: HeroAction[];
 }) {
-  const today = new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const today = todayLabel();
   const first = name.replace(/^Sample \w+:\s*/, "").split(/\s+/)[0];
 
   return (
