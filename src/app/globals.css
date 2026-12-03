@@ -414,3 +414,14 @@ body {
   .bento-bob, .bento-confetti, .bento-wiggle:hover { animation: none; }
   .bento-pop { opacity: 1; animation: none; }
 }
+
+/* ─── AI launcher and Talk mode ─── */
+.talk-ring { border: 2px solid currentColor; opacity: 0; }
+.talk-listening .talk-ring { animation: talkRing 1.8s ease-out infinite; color: #F08A3C; }
+.talk-speaking .talk-ring { animation: talkRing 2.4s ease-out infinite; color: #8CC63F; }
+.talk-ring-2 { animation-delay: .9s !important; }
+.talk-idle { animation: aiFloat 3.2s ease-in-out infinite; }
+@keyframes talkRing { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.6); opacity: 0; } }
+.talk-bar { height: 30%; animation: talkBar .9s ease-in-out infinite; }
+@keyframes talkBar { 0%,100% { height: 25%; } 50% { height: 100%; } }
+@media (prefers-reduced-motion: reduce) { .talk-ring, .talk-idle, .talk-bar { animation: none !important; } }

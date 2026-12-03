@@ -8,6 +8,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { APPLICANT_MESSENGERS, APPLICANT_VIEWERS, OFFICE_ROLES, ROLE_LABELS } from "@/lib/workflow";
 import ChatDock from "@/components/ChatDock";
+import AiDock from "@/components/AiDock";
 import NotificationsPanel from "@/components/NotificationsPanel";
 import { Toaster } from "@/components/base/toast/toast";
 import { UNREAD_EVENT } from "@/lib/chat-client";
@@ -406,6 +407,7 @@ export default function Navbar({ user }: NavbarProps) {
       <Toaster position="top-end" className="top-20 sm:top-20" />
 
       {/* Chat on every signed-in page */}
+      <AiDock role={user.role} />
       <ChatDock role={user.role} />
     </>
   );

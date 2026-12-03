@@ -1,7 +1,9 @@
 "use client";
-// AI assistant conversation inside the chat dock. Type or talk: the mic uses the browser's speech
-// recognition (English or Hindi) and replies can be read aloud with the browser's speech synthesis.
-// The conversation is kept in this browser tab only.
+// AI assistant conversation (opened from the AI launcher). Two modes share one conversation:
+// Chat — type, or tap the mic once; replies can be read aloud.
+// Talk — hands-free: it listens, answers out loud, then listens again until you stop it.
+// Speech uses the browser's own recognition and synthesis (English or Hindi). The conversation is
+// kept in this browser tab only.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
@@ -20,7 +22,7 @@ type Recognition = {
   onresult: ((e: any) => void) | null; onend: (() => void) | null; onerror: ((e: any) => void) | null;
   start(): void; stop(): void;
 };
-const recognitionCtor = (): (new () => Recognition) | null =>
+export const recognitionCtor = (): (new () => Recognition) | null =>
   typeof window === "undefined" ? null : ((window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition ?? null);
 
 const Svg = ({ d, className = "w-4 h-4" }: { d: string; className?: string }) => (
@@ -33,12 +35,12 @@ const SPEAKER_OFF = "M4 9v6h4l5 4V5L8 9zm12 1 5 5m0-5-5 5";
 const STOP = "M7 7h10v10H7z";
 
 /** Paths such as /approvals become links; everything else stays text. */
-function Rich({ text }: { text: string }) {
+export function Rich({ text }: { text: string }) {
   const parts = text.split(/(\/(?:approvals|network|qpr|invest|finance|hr|crm|social|reports|broadcast|posts|staff|admin|messages|profile|settings|startups|apply|connect|mentor|mentorship|dashboard)(?:[/?][\w\-/?=&]*)?)/g);
   return <>{parts.map((p, i) => (i % 2 ? <Link key={i} href={p} className="underline font-semibold">{p}</Link> : <span key={i}>{p}</span>))}</>;
 }
 
-export default function AiChat({ role }: { role: string }) {
+export default function AiChat({ role, mode = "chat" }: { role: string; mode?: "chat" | "talk" }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,6 +50,9 @@ export default function AiChat({ role }: { role: string }) {
   const [lang, setLang] = useState<"en-IN" | "hi-IN">("en-IN");
   const [speakReplies, setSpeakReplies] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [talkOn, setTalkOn] = useState(false);
+  const [heard, setHeard] = useState("");
+  const talkRef = useRef(false);
   const rec = useRef<Recognition | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const canTalk = !!recognitionCtor();
@@ -60,35 +65,81 @@ export default function AiChat({ role }: { role: string }) {
       if (Array.isArray(saved)) setTurns(saved.slice(-30));
       setSpeakReplies(localStorage.getItem(SPEAK) === "1");
     } catch {}
-    return () => { rec.current?.stop(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    return () => { talkRef.current = false; rec.current?.stop(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
   }, []);
+  // Leaving Talk mode ends the hands-free loop
+  useEffect(() => { if (mode !== "talk") stopTalk(); }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { sessionStorage.setItem(STORE, JSON.stringify(turns.slice(-30))); } catch {} endRef.current?.scrollIntoView({ block: "end" }); }, [turns, busy]);
 
-  function speak(text: string) {
-    if (!canSpeak) return;
+  function speak(text: string, onDone?: () => void) {
+    if (!canSpeak) { onDone?.(); return; }
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text.replace(/\/[\w\-/?=&]+/g, ""));
     u.lang = /[ऀ-ॿ]/.test(text) ? "hi-IN" : "en-IN"; // Devanagari → Hindi voice
     u.rate = 1.02;
-    u.onend = () => setSpeaking(false);
-    u.onerror = () => setSpeaking(false);
+    u.onend = () => { setSpeaking(false); onDone?.(); };
+    u.onerror = () => { setSpeaking(false); onDone?.(); };
     setSpeaking(true);
     window.speechSynthesis.speak(u);
   }
 
-  async function ask(question: string) {
+  async function ask(question: string, opts: { talk?: boolean } = {}): Promise<string | null> {
     const q = question.trim();
-    if (!q || busy) return;
+    if (!q || busy) return null;
     const next = [...turns, { role: "user" as const, content: q }];
     setTurns(next); setInput(""); setBusy(true); setError("");
     try {
       const res = await fetch("/api/ai/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next.slice(-20) }) });
       const d = await res.json().catch(() => ({}));
-      if (!res.ok) { setError(d.error || "The assistant could not answer."); return; }
+      if (!res.ok) { setError(d.error || "The assistant could not answer."); return null; }
       setTurns((t) => [...t, { role: "assistant", content: d.reply }]);
-      if (speakReplies) speak(d.reply);
-    } catch { setError("Could not reach the assistant. Check your connection."); }
+      if (speakReplies && !opts.talk) speak(d.reply);
+      return d.reply as string;
+    } catch { setError("Could not reach the assistant. Check your connection."); return null; }
     finally { setBusy(false); }
+  }
+
+  // ─── Talk mode: listen → answer aloud → listen again ───
+  function listenOnce() {
+    const Ctor = recognitionCtor();
+    if (!Ctor || !talkRef.current) return;
+    const r = new Ctor();
+    r.lang = lang; r.interimResults = true; r.continuous = false;
+    let finalText = "";
+    r.onresult = (e: any) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+        else interim += e.results[i][0].transcript;
+      }
+      setHeard((finalText + interim).trim());
+    };
+    r.onerror = (e: any) => {
+      if (e?.error === "not-allowed" || e?.error === "service-not-allowed") { setError("Allow the microphone in your browser to talk to the assistant."); stopTalk(); }
+    };
+    r.onend = async () => {
+      setListening(false);
+      if (!talkRef.current) return;
+      const q = finalText.trim();
+      if (!q) { setTimeout(listenOnce, 250); return; } // silence: keep listening
+      const reply = await ask(q, { talk: true });
+      if (!talkRef.current) return;
+      if (reply) speak(reply, () => { if (talkRef.current) { setHeard(""); listenOnce(); } });
+      else setTimeout(listenOnce, 600);
+    };
+    rec.current = r; setListening(true);
+    try { r.start(); } catch { setListening(false); }
+  }
+  function startTalk() {
+    if (canSpeak) window.speechSynthesis.cancel();
+    talkRef.current = true; setTalkOn(true); setError(""); setHeard("");
+    listenOnce();
+  }
+  function stopTalk() {
+    talkRef.current = false; setTalkOn(false); setListening(false);
+    rec.current?.stop();
+    if (canSpeak) window.speechSynthesis.cancel();
+    setSpeaking(false);
   }
 
   function toggleMic() {
@@ -122,6 +173,50 @@ export default function AiChat({ role }: { role: string }) {
 
   const office = role !== "incubatee" && role !== "mentor";
   const suggestions = SUGGESTIONS[office ? "office" : role] ?? SUGGESTIONS.office;
+
+  if (mode === "talk") {
+    const lastReply = [...turns].reverse().find((t) => t.role === "assistant")?.content;
+    const state = !talkOn ? "idle" : busy ? "thinking" : speaking ? "speaking" : listening ? "listening" : "idle";
+    const caption = { idle: talkOn ? "One moment…" : "Tap to start talking", listening: "Listening… speak now", thinking: "Thinking…", speaking: "Speaking… (tap to stop)" }[state];
+    return (
+      <div className="flex-1 flex flex-col items-center px-6 py-6 overflow-y-auto bg-linear-to-b from-[#F7F8F5] to-leaf-50 text-center">
+        {status && !status.available && <p role="alert" className="mb-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{status.reason}</p>}
+        {!canTalk ? (
+          <p className="my-auto text-sm text-secondary">Talking needs a browser with speech recognition, such as Chrome, Edge or Safari. You can still type in Chat.</p>
+        ) : (
+          <>
+            <span className="inline-flex rounded-lg bg-white p-0.5 shadow-card text-[11px]" role="group" aria-label="Speaking language">
+              {(["en-IN", "hi-IN"] as const).map((l) => (
+                <button key={l} type="button" onClick={() => setLang(l)} disabled={talkOn} aria-pressed={lang === l}
+                  className={`px-3 py-1 rounded-md disabled:opacity-60 ${lang === l ? "bg-brand text-white font-semibold" : "text-muted"}`}>{l === "en-IN" ? "English" : "हिन्दी"}</button>
+              ))}
+            </span>
+            <button type="button" onClick={talkOn ? stopTalk : startTalk} disabled={status?.available === false}
+              aria-label={talkOn ? "Stop talking" : "Start talking to the assistant"} aria-pressed={talkOn}
+              className={`talk-orb talk-${state} relative mt-8 w-36 h-36 rounded-full text-white flex items-center justify-center shadow-card-lg transition-transform hover:scale-105 active:scale-95 disabled:opacity-40 ${state === "listening" ? "bg-linear-to-br from-saffron-400 to-saffron-600" : "bg-linear-to-br from-brand-2 to-leaf-700"}`}>
+              <span aria-hidden="true" className="talk-ring absolute inset-0 rounded-full" />
+              <span aria-hidden="true" className="talk-ring talk-ring-2 absolute inset-0 rounded-full" />
+              {state === "thinking"
+                ? <span className="relative flex gap-1.5">{[0, 1, 2].map((i) => <span key={i} className="w-2.5 h-2.5 rounded-full bg-white ai-dot" style={{ animationDelay: `${i * 150}ms` }} />)}</span>
+                : state === "speaking"
+                  ? <span className="relative flex items-end gap-1 h-10">{[0, 1, 2, 3, 4].map((i) => <span key={i} className="talk-bar w-1.5 rounded-full bg-white" style={{ animationDelay: `${i * 110}ms` }} />)}</span>
+                  : <Svg d={talkOn ? STOP : MIC} className="relative w-12 h-12" />}
+            </button>
+            <p className="mt-6 font-display font-bold text-navy" aria-live="polite">{caption}</p>
+            <p className="mt-1 text-xs text-muted">{talkOn ? "Tap the circle any time to stop." : "Speak naturally. It answers out loud, then listens again."}</p>
+            {(heard || lastReply) && (
+              <div className="mt-6 w-full space-y-2 text-left">
+                {heard && <p className="ml-auto max-w-[85%] w-fit rounded-2xl rounded-br-md bg-brand text-white px-3.5 py-2 text-sm">{heard}</p>}
+                {lastReply && !heard && <p className="max-w-[90%] rounded-2xl rounded-bl-md bg-white text-navy px-3.5 py-2 text-sm shadow-card whitespace-pre-wrap"><Rich text={lastReply} /></p>}
+              </div>
+            )}
+          </>
+        )}
+        {error && <p role="alert" className="mt-4 text-xs text-red-700 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</p>}
+        <p className="mt-auto pt-6 text-[11px] text-muted">AI answers can be wrong; check before you act.</p>
+      </div>
+    );
+  }
 
   return (
     <>

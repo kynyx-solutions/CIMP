@@ -12,6 +12,8 @@ import CountUp from "@/components/CountUp";
 import { greeting, todayLabel } from "@/components/DashboardHero";
 import BodhiTree from "@/components/public/BodhiTree";
 import { BentoTile, ColorStat, Confetti } from "@/components/bento/Bento";
+import { OpenAiButton } from "@/components/AiDock";
+import AiAskBox from "@/components/AiAskBox";
 import DashboardFx from "@/components/DashboardFx";
 import StageBadge from "@/components/StageBadge";
 import type { Card as TaskCard } from "@/components/DashboardTasks";
@@ -146,6 +148,9 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
               <div className="mt-auto pt-4 flex flex-wrap gap-2">
                 <Link href="/approvals" className="hero-shine px-4 py-2 rounded-2xl bg-white text-navy text-sm font-bold shadow-card hover:-translate-y-0.5 transition-transform">Review applications →</Link>
                 <Link href="/startups" className="px-4 py-2 rounded-2xl bg-white/10 border border-white/25 text-white text-sm font-semibold backdrop-blur-md hover:bg-white/20 transition-colors">Startup directory</Link>
+                <OpenAiButton mode="talk" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-saffron-500/90 border border-saffron-300/50 text-white text-sm font-semibold hover:bg-saffron-500 transition-colors">
+                  <span className="ai-orb" aria-hidden="true">✦</span> Ask AI · Talk
+                </OpenAiButton>
               </div>
             </div>
             <div className="hidden sm:flex items-center justify-center">
@@ -299,6 +304,11 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
             </Carousel>
           ) : <p className="text-sm text-muted">No applications yet.</p>}
         </Panel>
+
+        {/* ─── Ask AI ─── */}
+        <BentoTile tilt={false} delay={120} className="md:col-span-6 xl:col-span-12 rounded-3xl bg-white p-5 shadow-card">
+          <AiAskBox suggestions={["What is waiting on me today?", "How many applications are at each stage?", "Show agri startups at MVP stage", "Which startups work on SDG 3?"]} />
+        </BentoTile>
       </div>
     </DashboardFx>
   );
