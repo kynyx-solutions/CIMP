@@ -189,6 +189,30 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
             slices={e.stages.map((s, i) => ({ label: s.label, value: s.count, color: STAGE_SHADES[i % STAGE_SHADES.length], href: dir({ stage: s.label }) }))} />
         </Panel>
 
+        {/* ─── Sectors ─── */}
+        <Panel className="md:col-span-6 xl:col-span-12" title="Startups by sector" d={100} sub={e.period} action={<Link href="/startups" className={pill}>Directory</Link>}>
+          <div className="grid md:grid-cols-[minmax(0,1fr)_220px] gap-6 items-end">
+            <Bars bars={e.sectors.map((s) => ({ label: s.label, short: SHORT[s.label] ?? s.label.slice(0, 6), value: s.count, href: known.has(s.label) ? dir({ industry: s.label }) : "/startups" }))} />
+            <div className="grid grid-cols-2 md:grid-cols-1 gap-3">
+              <Link href={FIGURES} className="bento-wiggle block rounded-2xl bg-leaf-50 p-4">
+                <span className="block text-xs text-muted">Total reported turnover</span>
+                <span className="block font-display text-2xl font-extrabold text-brand"><CountUp value={e.totalTurnover} /></span>
+                <span className="block text-xs text-brand font-semibold mt-0.5">{fmt(e.turnoverBands.reduce((n, b) => n + b.count, 0))} incubatees reporting</span>
+              </Link>
+              <Link href={FIGURES} className="bento-wiggle block rounded-2xl bg-saffron-50 p-4">
+                <span className="block text-xs text-muted">Jobs created</span>
+                <span className="block font-display text-2xl font-extrabold text-saffron-600"><CountUp value={e.directJobs} /> <span className="text-sm font-semibold">+ {e.indirectJobs}</span></span>
+                <span className="block text-xs text-saffron-600 font-semibold mt-0.5">direct + indirect</span>
+              </Link>
+            </div>
+          </div>
+        </Panel>
+
+        {/* ─── UN SDG goals ─── */}
+        <BentoTile tilt={false} className="md:col-span-6 xl:col-span-12 rounded-3xl" delay={120}>
+          <SdgShowcase startups={portfolio.map(({ imsId: _ims, ...p }) => ({ ...p, brief: p.brief.slice(0, 180) }))} />
+        </BentoTile>
+
         {/* ─── Pipeline, mentors, to-do ─── */}
         <Panel className="md:col-span-3 xl:col-span-4" tilt title="Review pipeline" d={100} action={<Link href="/approvals" className={pill}>Open</Link>}>
           <ul className="space-y-1">
@@ -251,30 +275,6 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
               </ul>
             )}
           </div>
-        </BentoTile>
-
-        {/* ─── Sectors ─── */}
-        <Panel className="md:col-span-6 xl:col-span-12" title="Startups by sector" d={100} sub={e.period} action={<Link href="/startups" className={pill}>Directory</Link>}>
-          <div className="grid md:grid-cols-[minmax(0,1fr)_220px] gap-6 items-end">
-            <Bars bars={e.sectors.map((s) => ({ label: s.label, short: SHORT[s.label] ?? s.label.slice(0, 6), value: s.count, href: known.has(s.label) ? dir({ industry: s.label }) : "/startups" }))} />
-            <div className="grid grid-cols-2 md:grid-cols-1 gap-3">
-              <Link href={FIGURES} className="bento-wiggle block rounded-2xl bg-leaf-50 p-4">
-                <span className="block text-xs text-muted">Total reported turnover</span>
-                <span className="block font-display text-2xl font-extrabold text-brand"><CountUp value={e.totalTurnover} /></span>
-                <span className="block text-xs text-brand font-semibold mt-0.5">{fmt(e.turnoverBands.reduce((n, b) => n + b.count, 0))} incubatees reporting</span>
-              </Link>
-              <Link href={FIGURES} className="bento-wiggle block rounded-2xl bg-saffron-50 p-4">
-                <span className="block text-xs text-muted">Jobs created</span>
-                <span className="block font-display text-2xl font-extrabold text-saffron-600"><CountUp value={e.directJobs} /> <span className="text-sm font-semibold">+ {e.indirectJobs}</span></span>
-                <span className="block text-xs text-saffron-600 font-semibold mt-0.5">direct + indirect</span>
-              </Link>
-            </div>
-          </div>
-        </Panel>
-
-        {/* ─── UN SDG goals ─── */}
-        <BentoTile tilt={false} className="md:col-span-6 xl:col-span-12 rounded-3xl" delay={120}>
-          <SdgShowcase startups={portfolio.map(({ imsId: _ims, ...p }) => ({ ...p, brief: p.brief.slice(0, 180) }))} />
         </BentoTile>
 
         {/* ─── Recent applications ─── */}
