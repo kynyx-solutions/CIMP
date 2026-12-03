@@ -9,6 +9,7 @@ import { getContent } from "@/lib/content";
 import { SECTORS } from "@/lib/portfolio";
 import { PIPELINE, STAGES, type Stage } from "@/lib/workflow";
 import CountUp from "@/components/CountUp";
+import KpiCards, { type Kpi } from "@/components/KpiCards";
 import StageBadge from "@/components/StageBadge";
 import TaskMenu from "@/components/TaskMenu";
 import type { Card as TaskCard } from "@/components/DashboardTasks";
@@ -22,12 +23,7 @@ const fmt = (n: number) => n.toLocaleString("en-IN");
 
 // 24×24 outline icons
 const I: Record<string, string> = {
-  rocket: "M5 19c1-3 2-4 4-5m-4 5 5-1M14 4c3 0 6 3 6 6l-6 6-6-6zm1 4h.01M9 14l-3 1 1-3",
-  mentors: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c0-4 3-6 7-6s7 2 7 6m1-10a3 3 0 1 0 0-6m2 16c0-3-1-5-3-5.5",
-  briefcase: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
-  ripple: "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm-4.2 3.2a6 6 0 0 1 0-8.4m8.4 0a6 6 0 0 1 0 8.4M5 19a10 10 0 0 1 0-14m14 0a10 10 0 0 1 0 14",
   calendar: "M5 5h14v15H5zM5 9h14M9 3v4m6-4v4",
-  card: "M3 6h18v12H3zM7 10h4m-4 3h7m4-3h.01",
   chat: "M4 5h16v11H8l-4 4z",
   plus: "M12 5v14M5 12h14",
   up: "M12 19V5m-6 6 6-6 6 6",
@@ -102,11 +98,12 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
   const appTotal = Object.values(stageCounts).reduce((a, b) => a + b, 0);
   const PIPE_COLORS = ["#3F7A16", "#6FAE2E", "#8CC63F", "#E8731A", "#F08A3C"];
 
-  const kpis = [
-    { label: "Startups incubated", value: e.incubated, icon: "rocket", href: "/startups", tone: "text-brand" },
-    { label: "Mentors & experts", value: e.mentors, icon: "mentors", href: "/network", tone: "text-brand" },
-    { label: "Direct jobs", value: e.directJobs, icon: "briefcase", href: FIGURES, tone: "text-brand" },
-    { label: "Indirect jobs", value: e.indirectJobs, icon: "ripple", href: FIGURES, tone: "text-saffron-600" },
+  const fig = (v: number | string) => (typeof v === "number" ? fmt(v) : v);
+  const kpis: Kpi[] = [
+    { label: "Startups incubated", value: fig(e.incubated), icon: "rocket", href: "/startups", tone: "green", caption: "May 2024 onwards", hint: "Startups incubated by CIMP-BIIF in the reporting period. Opens the startup directory." },
+    { label: "Mentors & industry experts", value: fig(e.mentors), icon: "mentors", href: "/network", tone: "green", caption: "May 2024 onwards", hint: "External mentors and industry experts working with the incubator. Opens the mentor network." },
+    { label: "Direct jobs created", value: fig(e.directJobs), icon: "briefcase", href: FIGURES, tone: "green", caption: "Reported by incubatees", hint: "Jobs created directly by incubated startups, as they reported them." },
+    { label: "Indirect jobs created", value: fig(e.indirectJobs), icon: "people", href: FIGURES, tone: "saffron", caption: "Reported by incubatees", hint: "Jobs created indirectly (suppliers, partners, gig work), as incubatees reported them." },
   ];
   const initials = (n: string) => n.replace(/^Sample \w+:\s*/, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
@@ -129,19 +126,7 @@ export default async function CeoDashboard({ user, stageCounts, queue, todo }: {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {kpis.map((k, i) => (
-              <Link key={k.label} href={k.href} style={delay(i * 70)} className="dash-rise dash-lift group flex items-center gap-3 bg-white rounded-lg shadow-card p-4">
-                <span className={`w-11 h-11 rounded-lg border border-border bg-white flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 ${k.tone}`}>
-                  <Ico n={k.icon} className="w-6 h-6" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-display text-2xl font-bold text-navy leading-none tabular-nums whitespace-nowrap"><CountUp value={k.value} /></span>
-                  <span className="block text-xs text-muted font-body mt-1.5 leading-snug">{k.label}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
+          <KpiCards items={kpis} variant="footer" className="dash-rise" />
 
           <div className="grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-6">
             <Panel title="Incubation trend" d={150} action={<Link href="/startups" className={pill}>Directory</Link>}>

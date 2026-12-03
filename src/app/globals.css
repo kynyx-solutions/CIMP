@@ -2,6 +2,32 @@
 layer(base);
 @import 'tailwindcss';
 
+/* BoardUI (free components, src/components/base and src/components/application): its design
+ * tokens and component styles. CIMP-BIIF's own theme below comes after and takes precedence. */
+@import '../styles/boardui/theme.css';
+@import '../styles/boardui/typography.css';
+@import '../styles/boardui/components.css';
+
+/* BoardUI's accent (buttons, focus rings, selected states) in CIMP-BIIF green, and its
+ * typeface set to the portal's Montserrat */
+@theme {
+  --color-accent-50: #f2f8ea;
+  --color-accent-100: #e3f0d2;
+  --color-accent-200: #c8e2a6;
+  --color-accent-300: #a6d45a;
+  --color-accent-400: #8cc63f;
+  --color-accent-500: #4e8a1f;
+  --color-accent-600: #3f7a16;
+  --color-accent-700: #2e5e14;
+  --color-accent-800: #244a10;
+  --color-accent-900: #1c3510;
+  --color-accent-950: #12240a;
+}
+:root {
+  --font-inter: Montserrat, 'Noto Sans Devanagari', sans-serif;
+  --font-mono-source: Montserrat, 'Noto Sans Devanagari', sans-serif;
+}
+
 @theme {
   --color-bg: #f5f8f0;
   --color-bg-alt: #eaf2df;

@@ -7,7 +7,7 @@ import Navbar from '@/components/Navbar';
 import StageBadge from '@/components/StageBadge';
 import DashboardTasks, { officeCards } from '@/components/DashboardTasks';
 import TaskMenu from '@/components/TaskMenu';
-import CountUp from '@/components/CountUp';
+import KpiCards from '@/components/KpiCards';
 import CeoDashboard from '@/components/ceo/CeoDashboard';
 import Link from 'next/link';
 import {
@@ -36,7 +36,6 @@ export default async function DashboardPage() {
 
   let applications: any[] = [];
   let stageCounts: Record<string, number> = {};
-  let fastTracked = 0;
   let recentActivity: any[] = [];
 
   // Office: applications waiting on *my* stage, oldest first (PRD RBAC-3)
@@ -59,13 +58,11 @@ export default async function DashboardPage() {
         .map(a => ({ id: a.id, startupName: a.startupName, stage: a.stage, days: daysSince(stageEnteredAt(a)) }))
         .sort((a, b) => b.days - a.days);
     }
-    const [byStage, ft, allApps] = await Promise.all([
+    const [byStage, allApps] = await Promise.all([
       prisma.application.groupBy({ by: ['stage'], _count: { _all: true } }),
-      prisma.application.count({ where: { isFastTracked: true } }),
       prisma.application.findMany({ orderBy: { createdAt: 'desc' }, take: 6 }),
     ]);
     for (const s of byStage) stageCounts[s.stage] = s._count._all;
-    fastTracked = ft;
     applications = allApps;
 
     // Recent activity
@@ -177,23 +174,14 @@ export default async function DashboardPage() {
 
         {/* Stats cards */}
         {(isCEO || isManager) && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-8">
-            {[
-              { label: 'Total', value: Object.values(stageCounts).reduce((a, b) => a + b, 0), color: 'text-navy', bg: 'bg-bg', filter: 'all' },
-              ...PIPELINE.filter(s => s !== 'ceo_approved').map(s => (
-                { label: STAGES[s].label, value: stageCounts[s] ?? 0, color: 'text-leaf-700', bg: 'bg-leaf-50', filter: s as string })),
-              { label: 'Approved', value: stageCounts.ceo_approved ?? 0, color: 'text-green-600', bg: 'bg-green-50', filter: 'approved' },
-              { label: 'Changes requested', value: stageCounts.returned ?? 0, color: 'text-orange-600', bg: 'bg-orange-50', filter: 'returned' },
-              { label: 'Rejected', value: stageCounts.rejected ?? 0, color: 'text-red-500', bg: 'bg-red-50', filter: 'rejected' },
-              { label: 'Fast-Tracked ⚡', value: fastTracked, color: 'text-amber-600', bg: 'bg-amber-50', filter: 'fasttracked' },
-            ].map((s, i) => (
-              <Link key={s.label} href={s.filter === 'all' ? '/approvals' : `/approvals?filter=${s.filter}`} title={`Open: ${s.label}`}
-                className={`dash-rise dash-lift block ${s.bg} border border-border rounded-2xl p-4 shadow-card`} style={{ '--d': `${i * 50}ms` } as React.CSSProperties}>
-                <div className={`font-display text-3xl font-bold ${s.color}`}><CountUp value={s.value} ms={700} /></div>
-                <div className="text-muted text-xs font-mono mt-1 leading-tight">{s.label}</div>
-              </Link>
-            ))}
-          </div>
+          <KpiCards className="mb-8" items={[
+            { label: 'All applications', value: String(Object.values(stageCounts).reduce((a, b) => a + b, 0)), icon: 'stack', href: '/approvals' },
+            ...PIPELINE.filter(s => s !== 'ceo_approved').map((s, i) => (
+              { label: STAGES[s].label, value: String(stageCounts[s] ?? 0), icon: (['inbox', 'search', 'signature', 'shield'] as const)[i] ?? 'inbox', href: `/approvals?filter=${s}` })),
+            { label: 'Approved', value: String(stageCounts.ceo_approved ?? 0), icon: 'approved', href: '/approvals?filter=approved' },
+            { label: 'Changes requested', value: String(stageCounts.returned ?? 0), icon: 'changes', href: '/approvals?filter=returned' },
+            { label: 'Rejected', value: String(stageCounts.rejected ?? 0), icon: 'rejected', href: '/approvals?filter=rejected' },
+          ]} />
         )}
 
         <div className={`grid gap-6 ${(isCEO || isManager) ? 'lg:grid-cols-3' : 'grid-cols-1'}`}>
