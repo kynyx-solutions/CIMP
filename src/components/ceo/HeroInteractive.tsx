@@ -82,7 +82,7 @@ export default function HeroInteractive({ first, greeting, dateLabel, insights, 
               <span className="w-1.5 h-1.5 rounded-full bg-leaf-300 hero-live" aria-hidden="true" />{time} IST
             </span>}
           </p>
-          <h1 className="mt-1.5 font-display text-2xl sm:text-[34px] font-extrabold leading-tight">
+          <h1 className="mt-1.5 font-display text-xl sm:text-[26px] xl:text-[clamp(22px,1.85vw,28px)] font-extrabold leading-tight whitespace-nowrap overflow-hidden text-ellipsis">
             {hello}, {first} <span className="hero-wave hero-wave-hover inline-block cursor-default" aria-hidden="true">👋</span>
           </h1>
 
